@@ -9,7 +9,7 @@
 | Perfil | `rv32im_full_zifencei`: I, M, Zmmul, Zicsr, Zicntr, Zihpm, Zifencei, Zicclsm, Zimop, Zicond, Zihintntl e Zihintpause |
 | Execução 1 | `de0-cv.sof` do Insper-RISC-V `ceea999` (FLASH de duas portas regravada pelo carregador JTAG, controlador de FLASH e PLIC no topo), clock do núcleo de 50 MHz, notebook e PC1 em paralelo, ELFs repartidos por `--part 0/2` e `1/2` |
 | Execução 2 | projeto gerado pelo `board generate` (Insper-RISC-V `a3d9d03`), núcleo e busca a 76,923 MHz (`pll.core_clock_hz` da DE0-CV), placa do notebook |
-| ACT4 | `riscv-arch-test` fixado em `vendor/`, Sail como modelo de referência |
+| ACT4 | suíte `riscv-arch-test` da imagem `ci-act4` (commit gravado em `/opt/riscv-foundation/act4/.tag`), Sail como modelo de referência |
 
 ## 2. Alvo da placa
 
