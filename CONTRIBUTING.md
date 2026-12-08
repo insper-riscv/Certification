@@ -68,7 +68,7 @@ uv run python tools/riscv_build/act_docs.py check                   # Números d
 uv run python tools/riscv_build/act_inventory.py check              # Cobertura dos ELFs do ACT4 (dentro da imagem ci-act4)
 ```
 
-O job `tree`, de um workflow à parte, confere a árvore do repositório com `riscv-tools check-tree`.
+O job `Repository: Tree`, de um workflow à parte, confere a árvore do repositório com `riscv-tools check-tree`.
 
 Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediatamente:
 - `tools/riscv_build/config.yaml`

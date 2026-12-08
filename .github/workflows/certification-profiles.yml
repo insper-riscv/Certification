@@ -51,6 +51,7 @@ permissions:
 
 jobs:
   plan:
+    name: "Certification: Plan"
     # Checks the inputs and writes the matrix. Nothing of the inputs reaches a shell as code: they travel in
     # environment variables and are validated against a whitelist first.
     runs-on: ubuntu-26.04
@@ -128,7 +129,7 @@ jobs:
     # ACT4 tests run entirely under cocotb/GHDL, never on the FPGA, in the ci-act4 image: it carries the RISC-V
     # GCC, the Sail model that is ACT4's reference, and Ruby, Bundler and the UDB gems of the ACT4 commit this
     # repository pins. The VHDL is the one of the Insper-RISC-V submodule.
-    name: ${{ matrix.profile }} / ${{ matrix.slug }}
+    name: "Certification: ACT4 (${{ matrix.profile }} / ${{ matrix.slug }})"
     # Self-hosted runners labeled cert (one per workstation, one job at a time) unless the organization variable
     # RUNNERS_CERT is "hosted" or the pull request comes from a fork.
     runs-on: ${{ (vars.RUNNERS_CERT == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-26.04' || fromJSON('["self-hosted","cert"]') }}

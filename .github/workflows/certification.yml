@@ -24,6 +24,7 @@ permissions:
 
 jobs:
   check:
+    name: "VHDL: Check"
     # The generated files are the ones the generators write: nobody edits them by hand.
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -56,6 +57,7 @@ jobs:
         run: riscv-tools --root . check-vhdl-style
 
   plan:
+    name: "Certification: Plan"
     # The pairs (minimal profile, memory model) that the next job runs, printed with the pairs left out.
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -82,7 +84,7 @@ jobs:
     # It runs on the self-hosted runners labeled cert (one per workstation, one job at a time) unless the
     # organization variable RUNNERS_CERT is "hosted" or the pull request comes from a fork (a fork never reaches
     # a self-hosted runner).
-    name: ${{ matrix.profile }} / ${{ matrix.slug }}
+    name: "Certification: ACT4 (${{ matrix.profile }} / ${{ matrix.slug }})"
     runs-on: ${{ (vars.RUNNERS_CERT == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-26.04' || fromJSON('["self-hosted","cert"]') }}
     timeout-minutes: 90
     container:
@@ -125,7 +127,8 @@ jobs:
           retention-days: 3
 
   act4-im:
-    # The single check that stands for the whole certification: it passes when the generated files are the
+    name: "Certification: ACT4 (all)"
+    # The single check that stands for the whole certification (the name of the job, Certification: ACT4 (all), is the one the ruleset requires): it passes when the generated files are the
     # committed ones and every pair passed.
     needs: [check, act4]
     if: ${{ always() }}

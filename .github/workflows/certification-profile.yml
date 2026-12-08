@@ -40,7 +40,7 @@ permissions:
 
 jobs:
   act4:
-    name: ${{ inputs.profile }} / ${{ inputs.memory }}
+    name: "Certification: ACT4 (${{ inputs.profile }} / ${{ inputs.memory }})"
     # ACT4 tests run entirely under cocotb/GHDL, never on the FPGA, in the ci-act4 image.
     runs-on: ubuntu-26.04
     timeout-minutes: 120
