@@ -23,7 +23,7 @@ quartus:
   boot_memory_mif_target: boot_memory_init.mif
   jtag_device: '@1: 5CE(BA4|FA4) (0x02B050DD)'
   ram_mem_instance: 0
-  rom_write_method: jtag_loader
+  rom_write_method: sdram_debug
   rom_mem_instances: []
   program_wait_seconds: 15
   poll_interval_seconds: 2.5
@@ -34,6 +34,7 @@ quartus:
     boards_dir: Insper-RISC-V/boards
     chips_dir: Insper-RISC-V/Memory/chips
   ram_backend: sdram_debug
+  sdram_debug_protocol: memory-v0.6
   sdram_debug_instance: 3
 sim:
   toplevel: rv32im_sdram_flash_sim_test
@@ -96,6 +97,7 @@ sim:
   - Insper-RISC-V/Core/src/I-E/store_manager.vhd
   - Insper-RISC-V/Core/src/M/m_decode.vhd
   - Insper-RISC-V/Core/src/M/booth_multiplier_rv32.vhd
+  - Insper-RISC-V/Core/src/M/dsp_multiplier_rv32.vhd
   - Insper-RISC-V/Core/src/M/non_restoring_divider_rv32.vhd
   - Insper-RISC-V/Core/src/M/muldiv_fusion.vhd
   - Insper-RISC-V/Core/src/M/multdiv.vhd
@@ -135,6 +137,7 @@ sim:
   - Insper-RISC-V/Memory/src/cache/SoC/flash_arbiter.vhd
   - Insper-RISC-V/Memory/src/cache/SoC/mem_region_router.vhd
   - Insper-RISC-V/Peripherals/src/UART/jtag/jtag_uart.vhd
+  - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_pads.vhd
   - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_pkg.vhd
   - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
   - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_cell.vhd
