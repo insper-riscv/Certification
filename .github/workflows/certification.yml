@@ -76,8 +76,66 @@ jobs:
           uv run python tools/riscv_build/act_matrix.py minimal \
             --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
 
-  act4:
+  # Reuses the pass of a pair: each pair (profile, memory model) is a gate whose key is the hash of the git index
+  # entries of its inputs (the Insper-RISC-V submodule, tools/, pyproject.toml, uv.lock and this workflow; the
+  # targets that gen_profiles.py writes and commits are outputs, so they stay out) plus the digest of the image
+  # ci-act4. A pair with a pass of the same key (artifact ci-pass-<gate>-<key>, uploaded by a job that passed)
+  # leaves the matrix of the next job: nothing is queued on the runners for it. Any doubt runs the pair; a manual
+  # run never reuses.
+  reuse:
+    name: "CI: Reuse"
     needs: plan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      matrix: ${{ steps.filter.outputs.matrix }}
+      count: ${{ steps.filter.outputs.count }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: One gate per pair
+        id: gates
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          INPUTS: >-
+            Insper-RISC-V tools pyproject.toml uv.lock .github/workflows/certification.yml
+            !tools/riscv_build/act/profile-*/** !tools/riscv_build/act/flash-*/**
+            !tools/riscv_build/config.profile-* !tools/riscv_build/config.flash-*
+        run: |
+          {
+            echo 'gates<<GATES_EOF'
+            jq -r --arg inputs "$INPUTS" '.[] | "act4-\(.profile)-\(.slug)|ci-act4|\($inputs)"' <<<"$MATRIX"
+            echo 'GATES_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Look for a pass of the same inputs
+        id: plan
+        uses: insper-riscv/Infra/.github/actions/ci-plan@main
+        with:
+          gates: ${{ steps.gates.outputs.gates }}
+
+      - name: Keep the pairs without a pass
+        id: filter
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+          GATES: ${{ steps.plan.outputs.gates }}
+        run: |
+          matrix=$(jq -c --argjson gates "$GATES" \
+            '[.[] | "act4-\(.profile)-\(.slug)" as $g | select($gates[$g].skip != "true") | . + {artifact: $gates[$g].artifact, key: $gates[$g].key}]' \
+            <<<"$MATRIX")
+          count=$(jq length <<<"$matrix")
+          total=$(jq length <<<"$MATRIX")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "$count of $total pairs run; $((total - count)) reuse a pass of the same inputs." >> "$GITHUB_STEP_SUMMARY"
+
+  act4:
+    needs: [plan, reuse]
+    if: ${{ needs.reuse.outputs.count != '0' }}
     # ACT4 tests run entirely under cocotb/GHDL, never on the FPGA, in the ci-act4
     # image: it carries the RISC-V GCC, the Sail model that is ACT4's reference, and Ruby, Bundler and the UDB
     # gems of the ACT4 commit this repository pins. The VHDL is the one of the Insper-RISC-V submodule.
@@ -94,7 +152,7 @@ jobs:
       # Only 4 runners carry the label cert (one per workstation, one job at a time): more would only queue.
       max-parallel: 4
       matrix:
-        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+        include: ${{ fromJSON(needs.reuse.outputs.matrix) }}
 
     steps:
       - uses: actions/checkout@v7
@@ -126,18 +184,36 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+      - name: Record the pass of these inputs
+        # Only reached when the certification of the pair passed: a later run with the same key skips the pair.
+        env:
+          KEY: ${{ matrix.key }}
+        run: echo "$KEY" > ci-pass.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: ci-pass.txt
+          overwrite: true
+
   act4-im:
     name: "Certification: ACT4 (all)"
     # The single check that stands for the whole certification (the name of the job, Certification: ACT4 (all), is the one the ruleset requires): it passes when the generated files are the
     # committed ones and every pair passed.
-    needs: [check, act4]
+    needs: [check, plan, reuse, act4]
     if: ${{ always() }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Every job passed
         env:
-          RESULTS: ${{ needs.check.result }} ${{ needs.act4.result }}
+          CHECK: ${{ needs.check.result }}
+          PLAN: ${{ needs.plan.result }}
+          REUSE: ${{ needs.reuse.result }}
+          ACT4: ${{ needs.act4.result }}
+          COUNT: ${{ needs.reuse.outputs.count }}
         run: |
-          echo "check, act4: $RESULTS"
-          [ "$RESULTS" = "success success" ]
+          echo "check, plan, reuse, act4: $CHECK $PLAN $REUSE $ACT4 (pairs run: $COUNT)"
+          [ "$CHECK $PLAN $REUSE" = "success success success" ]
+          # act4 is skipped only when every pair reused a pass.
+          [ "$ACT4" = success ] || { [ "$ACT4" = skipped ] && [ "$COUNT" = 0 ]; }
