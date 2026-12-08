@@ -42,3 +42,7 @@ O pull request roda a matriz mínima e, ao passar, sobe o artifact `ci-pass-act4
 ## 6. Cobertura
 
 O job `plan` falha quando a união dos ELFs dos perfis planejados difere do conjunto de ELFs que o ACT4 gera para as extensões do núcleo nas bases I e E, ou quando `matrix.md` não traz os números da matriz. Os números de `matrix.md` são gerados por `tools/riscv_build/act_docs.py`.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).
