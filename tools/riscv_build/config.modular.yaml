@@ -29,8 +29,8 @@ sim:
     - Insper-RISC-V/Common-Components/src/utils_pkg.vhd
     - Insper-RISC-V/src/simulation/modular/config_pkg.vhd
     - Insper-RISC-V/src/simulation/modular/modular_map_pkg.vhd
-    - Insper-RISC-V/base/src/interconnect/interconnect_pkg.vhd
-    - Insper-RISC-V/base/src/interconnect/ext_interconnect.vhd
+    - Insper-RISC-V/Platform/src/interconnect/interconnect_pkg.vhd
+    - Insper-RISC-V/Platform/src/interconnect/ext_interconnect.vhd
     - Insper-RISC-V/Core/src/shared/pipeline_types.vhd
     - Insper-RISC-V/Core/src/shared/byte_mask_consts.vhd
     - Insper-RISC-V/Core/src/shared/opcode_consts.vhd
@@ -143,8 +143,8 @@ sim:
     - Insper-RISC-V/Peripherals/src/UART/jtag/jtag_uart.vhd
     - Insper-RISC-V/Peripherals/src/UART/console/console.vhd
     - Insper-RISC-V/Peripherals/src/flash-controller/soc/flash_controller.vhd
-    - Insper-RISC-V/base/src/soc/soc.vhd
-    - Insper-RISC-V/src/simulation/internal-mem/rtl/clk_gen_3way.vhd
+    - Insper-RISC-V/Platform/src/soc/soc.vhd
+    - Insper-RISC-V/Platform/src/simulation/clk_gen_3way.vhd
     - Insper-RISC-V/Memory/src/latency/SoC/latency_counter.vhd
     - Insper-RISC-V/Memory/src/RAM/SoC/ram_pkg.vhd
     - Insper-RISC-V/Memory/src/RAM/SoC/onchip_ram_port.vhd
@@ -152,7 +152,7 @@ sim:
     - Insper-RISC-V/Memory/src/RAM/SoC/ram_simulation.vhd
     - Insper-RISC-V/Memory/src/ROM/SoC/rom_simulation.vhd
     - Insper-RISC-V/Memory/src/cache/SoC/flash_chip.vhd
-    - Insper-RISC-V/src/simulation/modular/modular_sim_top.vhd
+    - Insper-RISC-V/Platform/src/simulation/modular_sim_top.vhd
     - tools/riscv_build/act/sim/act_modular_top.vhd
   # The images the harness writes for each ELF: the boot memory is the first 4 KB of the code, the ROM the
   # code region and the RAM the data region.
