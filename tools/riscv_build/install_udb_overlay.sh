@@ -5,4 +5,4 @@ set -eu
 gem_dir=$(ls -d /opt/act-bundle/ruby/*/gems/udb-[0-9]*)
 target="$gem_dir/.data/spec/custom/isa/rv32e"
 mkdir -p "$target"
-cp -r tools/riscv_build/act/udb-overlay/. "$target/"
+cp -R tools/riscv_build/act/udb-overlay/. "$target/"
