@@ -115,7 +115,7 @@ The `target` input is `simulated` (GHDL on GitHub runners) or `real` (the DE0-CV
 
 ### 5.1. Where the jobs run
 
-The `act4` job of the workflows `certification (ACT4)` and `certification (ACT4, all profiles and memory models)` runs on the self-hosted runners labeled `cert`, one per workstation, and each runner executes one job at a time. For that reason `max-parallel` is 4. The jobs `plan`, `check`, `act4-im` and `tree` run on `ubuntu-26.04`, hosted by GitHub.
+The `act4` job of the workflows `certification (ACT4)` and `certification (ACT4, all profiles and memory models)` runs on the self-hosted runners labeled `cert`, one per workstation, and each runner executes one job at a time. For that reason `max-parallel` is 4. The jobs `Certification: Plan`, `VHDL: Check`, `Certification: ACT4 (all)` and `Repository: Tree` run on `ubuntu-26.04`, hosted by GitHub.
 
 | Condition | Runner of the `act4` job |
 | :--- | :--- |
