@@ -52,7 +52,19 @@ uv run python tools/riscv_build/act_docs.py check                   # Numbers of
 uv run python tools/riscv_build/act_inventory.py check              # Coverage of the ACT4 ELFs (inside the ci-act4 image)
 ```
 
-The `Repository: Tree` job, in its own workflow, checks the repository tree with `riscv-tools check-tree`.
+The CI runs the jobs below on every Pull Request.
+
+| Job | What it checks |
+| :--- | :--- |
+| `Repository: Tree` | The repository tree, with `riscv-tools check-tree` |
+| `Repository: Guides` | The Markdown and Bash guides, with `riscv-tools --root . check-guides --lang markdown,bash` in the `ci-elf` image |
+| `Repository: Version-Bump` | The version of `pyproject.toml` and `uv.lock` above the one on `main` when the PR changes more than documentation, submodules and CI |
+| `VHDL: Check` | The generated targets against the generators and the VHDL style |
+| `Certification: ACT4 (<profile> / <memory>)` | The ACT4 certification of each pair of profile and memory model |
+| `Certification: ACT4 (all)` | Passes when the jobs above passed and every pair passed or was reused |
+| `CI: Reuse` | Computes the key of each pair and takes out of the matrix the ones that already passed with the same key |
+
+The key of a pair is the hash of the `Insper-RISC-V` submodule, of `tools/` without the generated targets, of `pyproject.toml`, of `uv.lock` and of the workflow, and of the digest of the `ci-act4` image. A manual run never reuses a pass.
 
 When adding, renaming, or removing any versioned file, immediately update:
 - `tools/riscv_build/config.yaml`

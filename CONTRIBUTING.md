@@ -52,7 +52,19 @@ uv run python tools/riscv_build/act_docs.py check                   # Números d
 uv run python tools/riscv_build/act_inventory.py check              # Cobertura dos ELFs do ACT4 (dentro da imagem ci-act4)
 ```
 
-O job `Repository: Tree`, de um workflow à parte, confere a árvore do repositório com `riscv-tools check-tree`.
+O CI roda os jobs abaixo em todo Pull Request.
+
+| Job | O que confere |
+| :--- | :--- |
+| `Repository: Tree` | A árvore do repositório, por `riscv-tools check-tree` |
+| `Repository: Guides` | Os guias de Markdown e de Bash, por `riscv-tools --root . check-guides --lang markdown,bash` na imagem `ci-elf` |
+| `Repository: Version-Bump` | A versão do `pyproject.toml` e do `uv.lock` acima da `main` quando o PR muda algo além de documentação, submódulos e CI |
+| `VHDL: Check` | Os alvos gerados contra os geradores e o estilo do VHDL |
+| `Certification: ACT4 (<perfil> / <memória>)` | A certificação ACT4 de cada par de perfil e modelo de memória |
+| `Certification: ACT4 (all)` | Passa quando os jobs acima passaram e todos os pares passaram ou foram reaproveitados |
+| `CI: Reuse` | Calcula a chave de cada par e tira da matriz os que já passaram com a mesma chave |
+
+A chave de um par é o resumo do submódulo `Insper-RISC-V`, de `tools/` sem os alvos gerados, do `pyproject.toml`, do `uv.lock` e do workflow, e do digest da imagem `ci-act4`. Uma execução manual nunca reaproveita um passe.
 
 Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediatamente:
 - `tools/riscv_build/config.yaml`

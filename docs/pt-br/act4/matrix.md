@@ -115,7 +115,7 @@ A entrada `target` vale `simulated` (GHDL em runners do GitHub) ou `real` (a pla
 
 ### 5.1. Onde os jobs rodam
 
-O job `act4` dos workflows `certification (ACT4)` e `certification (ACT4, all profiles and memory models)` roda nos runners self-hosted com o rótulo `cert`, um por estação de trabalho, e cada runner executa um job por vez. Por isso o `max-parallel` é 4. Os jobs `Certification: Plan`, `VHDL: Check`, `Certification: ACT4 (all)` e `Repository: Tree` rodam em `ubuntu-26.04`, hospedados pelo GitHub.
+O job `act4` dos workflows `certification (ACT4)` e `certification (ACT4, all profiles and memory models)` roda nos runners self-hosted com o rótulo `cert`, um por estação de trabalho, e cada runner executa um job por vez. Por isso o `max-parallel` é 4. Os jobs `Certification: Plan`, `CI: Reuse`, `VHDL: Check`, `Certification: ACT4 (all)`, `Repository: Guides`, `Repository: Version-Bump` e `Repository: Tree` rodam em `ubuntu-26.04`, hospedados pelo GitHub.
 
 | Condição | Runner do job `act4` |
 | :--- | :--- |
