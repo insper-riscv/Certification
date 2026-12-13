@@ -140,7 +140,7 @@ Nas duas execuções, 114 de 114 ELFs passaram, sem FAIL nem TIMEOUT. Na execuç
 
 ## 5. Execução 2, projeto gerado pelo `board generate`
 
-O bitstream do projeto que o `riscv-tools program` escreve e compila (Insper-RISC-V `a3d9d03`, núcleo e busca a 76,923 MHz, semente 5) rodou os 114 ELFs do perfil `rv32im_full_zifencei` na placa do notebook, com o `board_run.py act --host laptop`. Os 114 passaram, sem FAIL nem TIMEOUT.
+O bitstream do projeto que o `riscv-tools program` escreve e compila (Insper-RISC-V `a3d9d03`, núcleo e busca a 76,923 MHz, semente 5) rodou os 114 ELFs do perfil `rv32im_full_zifencei` na placa do notebook. Os 114 passaram, sem FAIL nem TIMEOUT.
 
 ## 6. Demais placas
 
