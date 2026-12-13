@@ -793,12 +793,14 @@
           "asid_match": false
         },
         "mhvalue_len": 6,
-        "svalue_len": 16
+        "svalue_len": 16,
+        "supported": false
       },
       "mcontext": {
         "supported": false
       },
       "num_triggers": 0,
+      "triggers": [],
       "scontext": {
         "supported": false,
         "width": 16
