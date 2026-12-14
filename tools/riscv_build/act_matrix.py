@@ -1,4 +1,4 @@
-"""Monta a matriz de (perfil, modelo de memória) que os workflows de certificação rodam e a imprime.
+"""Monta a matriz de (perfil, modelo de memória) que os workflows de teste ACT4 rodam e a imprime.
 
 Uso, da raiz do repositório:
 

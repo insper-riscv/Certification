@@ -102,7 +102,14 @@ def test_collect_writes_result_json(tmp_path: Path) -> None:
     (root / "logs/certification").mkdir(parents=True)
     (root / "logs/certification/latest.log").write_text(LOG)
     (root / "build/target/act/t").mkdir(parents=True)
-    (root / "build/target/act/t/test_config.yaml").write_text("name: t\n")
+    (root / "build/target/act/t/test_config.yaml").write_text("name: t\nudb_config: t.yaml\nlinker_script: link.ld\n")
+    (root / "build/target/act/t/t.yaml").write_text("implemented_extensions:\n  - { name: E }\n  - { name: M }\n")
+    (root / "build/target/act/t/sail.json").write_text("{}\n")
+    (root / "build/target/act/t/link.ld").write_text("\n")
+    (root / "tools/riscv_build/act/udb-overlay/ext").mkdir(parents=True)
+    (root / "tools/riscv_build/act/udb-overlay/ext/E.yaml").write_text("name: E\n")
+    for suite in ("E", "M", "Zba"):
+        (act / "tests/rv32e" / suite).mkdir(parents=True)
     (root / "build/target/config.yaml").write_text('act:\n  target_config: build/target/act/t/test_config.yaml\n  extensions: "E,M,Zmmul"\n')
     elfs = act / "work/t/elfs/rv32e/E"
     elfs.mkdir(parents=True)
@@ -113,7 +120,7 @@ def test_collect_writes_result_json(tmp_path: Path) -> None:
     (tmp_path / ".tag").write_text("e7b9a78869f5839836037e764d4700d71879590b\n4.1.0\n")
     args = argparse.Namespace(
         root=str(root), profile="rv32e", memory="rom=int,ram=int,icache=off,dcache=off", config="build/target/config.yaml",
-        out=str(tmp_path / "out"), log="logs/certification/latest.log", vendor_dir=str(act),
+        out=str(tmp_path / "out"), log="logs/certification/latest.log", vendor_dir=str(act), run_url="",
     )
     act_result.collect(args)
     data = json.loads((tmp_path / "out/result.json").read_text())
@@ -123,6 +130,9 @@ def test_collect_writes_result_json(tmp_path: Path) -> None:
     assert data["act4_commit"] == "e7b9a78869f5839836037e764d4700d71879590b"
     assert (tmp_path / "out/latest.log").read_text() == LOG
     assert (tmp_path / "out/test_list.md").exists()
+    assert data["udb_extensions"] == ["E", "M"]
+    assert data["act4_suites"] == ["E", "M", "Zba"]
+    assert (tmp_path / "out/udb.yaml").exists() and (tmp_path / "out/udb-overlay-E.yaml").exists()
 
 
 def test_reference_profiles_drop_the_extensions_of_the_480_matrix(monkeypatch: pytest.MonkeyPatch) -> None:
