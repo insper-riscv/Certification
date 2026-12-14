@@ -1,15 +1,16 @@
 /* Linker script of the ACT4 target of the modular simulation platform (Insper-RISC-V, src/simulation/modular).
  *
- * The map is the one of the platform: a 4 KB boot memory at the start, the ROM right after it up to 1 MB, and a
- * 1 MB RAM from 0x00100000. The core fetches the code of the test from the ROM and keeps the data in the RAM.
+ * The map is the one of the platform: a 4 KB boot memory at the start, the instruction memory right after it up
+ * to 1 MB, and 1 MB of data memory from 0x00100000. The core fetches the code of the test from the former and keeps
+ * the data in the latter.
  * Every section is loaded at the address it runs from, so the same ELF is a valid program for the Sail model
  * (one flat memory that covers both regions) and for the core, whose simulation loads the first 4 KB into the
- * boot memory, the code region into the ROM and the data region into the RAM.
+ * boot memory, the code region into the instruction memory and the data region into the data memory.
  *
  *   0x00000000  boot memory, 4 KB   the stub that jumps to the first instruction of the test (RVMODEL_DATA_SECTION)
- *   0x00001000  ROM, 1 MB - 4 KB code of the test and of the model macros
- *   0x00100000  RAM, 1 MB        .rodata, .data, .bss, the stack
- *   0x001FFFE0  end of the RAM proper; the last 32 bytes hold, outside the RAM region of the
+ *   0x00001000  instruction memory, 1 MB - 4 KB: code of the test and of the model macros
+ *   0x00100000  data memory, 1 MB: .rodata, .data, .bss, the stack
+ *   0x001FFFE0  end of the data memory proper; the last 32 bytes hold, outside the ram region of the
  *               linker (so the sections of the test never reach them):
  *                 0x001FFFE0  tohost     (8 bytes, HTIF)
  *                 0x001FFFE8  fromhost   (8 bytes, HTIF)
@@ -62,9 +63,9 @@ SECTIONS
   . += __stack_size * __num_harts;
   __stack_top = .;
 
-  ASSERT(__stack_top <= ORIGIN(ram) + LENGTH(ram), "the test does not fit in the RAM of the target")
+  ASSERT(__stack_top <= ORIGIN(ram) + LENGTH(ram), "the test does not fit in the data memory of the target")
 
-  /* The HTIF words, from RVMODEL_DATA_SECTION, at the end of the RAM. No "> ram": a section
+  /* The HTIF words, from RVMODEL_DATA_SECTION, at the end of the data memory. No "> ram": a section
    * placed exactly at ORIGIN+LENGTH trips the region-overflow check of ld, though the address
    * is real memory. */
   .tohost ORIGIN(ram) + LENGTH(ram) (NOLOAD) : { *(.tohost) }
