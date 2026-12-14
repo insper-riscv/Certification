@@ -44,6 +44,8 @@ _SAIL_REQUIRED_EXTENSIONS = {
     "Svpbmt": {"nc_overrides": {"None": None}, "io_overrides": {"None": None}},
     "Smcdeleg": {"supported": False},
     "Ssccfg": {"supported": False},
+    # O Sail 0.17.1 passou a exigir a lista de gatilhos do Sdtrig, vazia porque o núcleo não tem nenhum.
+    "Sdtrig": {"triggers": []},
 }
 
 
@@ -61,6 +63,8 @@ def complete_sail_config(sj: dict) -> None:
         entry = sj["extensions"].setdefault(name, {})
         for key, value in fields.items():
             entry.setdefault(key, json.loads(json.dumps(value)))
+    # Também do Sail 0.17.1, um nível abaixo: o `textra` declara se é suportado.
+    sj["extensions"]["Sdtrig"].setdefault("textra", {}).setdefault("supported", False)
 
 
 def write_target(rb: Path, name: str, ext: set[str], dst: Path, tgt: str, rel: str | None = None) -> None:
