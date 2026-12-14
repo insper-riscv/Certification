@@ -12,8 +12,8 @@ extends: config.modular.yaml
 sim:
   # The extensions of the core are the ones of this target: Zicsr and M.
   parameters:
-    HAS_ZICSR: "true"
-    HAS_M: "true"
+    ISA_ZICSR: "true"
+    ISA_M: "true"
 
 act:
   target_config: tools/riscv_build/act/rv32im-min/test_config.yaml

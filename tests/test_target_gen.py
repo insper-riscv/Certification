@@ -17,8 +17,19 @@ import target_gen  # noqa: E402
 def _fake_profile_config_pkg(monkeypatch: pytest.MonkeyPatch) -> None:
     """O `riscv-tools platform sync` vem da imagem; aqui o `config_pkg` do perfil é um texto fixo."""
     monkeypatch.setattr(
-        target_gen, "profile_config_pkg", lambda root, out, name, spec, ext: f"-- config_pkg de {name}\nconstant IS_E : boolean := false;\n"
+        target_gen, "profile_config_pkg", lambda root, out, name, spec, ext: f"-- config_pkg de {name}\nconstant RVE : boolean := false;\n"
     )
+
+
+def test_a_switch_is_set_on_the_constant_with_the_value() -> None:
+    """A troca pelo nome novo alcança o anterior, e uma chave ausente é erro."""
+    generated = "constant HAS_M : boolean := false;\nconstant ISA_M : boolean := HAS_M;\n"
+    assert "constant HAS_M : boolean := true;" in target_gen.set_switch(generated, "ISA_M", True)
+    assert "constant ISA_M : boolean := HAS_M;" in target_gen.set_switch(generated, "ISA_M", True)
+    handwritten = "constant ISA_M : boolean := false;\n"
+    assert "constant ISA_M : boolean := true;" in target_gen.set_switch(handwritten, "ISA_M", True)
+    with pytest.raises(ValueError, match="without the switch"):
+        target_gen.set_switch(generated, "ISA_A", True)
 
 
 def test_generated_target_follows_the_memory_model(tmp_path: Path) -> None:
@@ -29,7 +40,7 @@ def test_generated_target_follows_the_memory_model(tmp_path: Path) -> None:
     assert config == tmp_path / "config.yaml"
     assert 'ROM_EXTERNAL: "true"' in text and 'RAM_EXTERNAL: "true"' in text
     assert "jobs: 4" in text and "sdram_base: 0x100000" in text
-    assert "  config_pkg: |\n    -- config_pkg de rv32im_zifencei\n    constant IS_E" in text and "HAS_M" not in text
+    assert "  config_pkg: |\n    -- config_pkg de rv32im_zifencei\n    constant RVE" in text and "ISA_M:" not in text
     assert (tmp_path / "act/rv32im_zifencei__rom-ext_ram-ext_ic-on_dc-on/test_config.yaml").exists()
     assert (tmp_path / "act/rv32im_zifencei__rom-ext_ram-ext_ic-on_dc-on-ram/link.ld").exists()
 

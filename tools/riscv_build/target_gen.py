@@ -201,7 +201,7 @@ def matrix_profile_name(name: str, ext: set[str]) -> str:
 
     Os nomes de `minimal_profiles.yaml` (como `rv32im_full`) são apelidos de cobertura; o `--profile` do
     `riscv-tools` só conhece os nomes da matriz: a base, a letra `m` e os tokens na ordem da matriz. A matriz
-    só tem a base `rv32i`; a base E é ligada depois, em `IS_E` do `config_pkg`.
+    só tem a base `rv32i`; a base E é ligada depois, em `RVE` do `config_pkg`.
     """
     base = "rv32i" + ("m" if "M" in ext else "")
     csr = ["Zicsr"] if "Zicsr" in ext and not {"Zicntr", "Zihpm"} & ext else []
@@ -210,6 +210,40 @@ def matrix_profile_name(name: str, ext: set[str]) -> str:
     if "Zmmul" in ext and "M" not in ext:
         tokens.append("Zmmul")
     return "_".join([base, *(t.lower() for t in tokens)])
+
+
+def set_switch(text: str, name: str, value: bool) -> str:
+    """Troca o valor de uma chave num `config_pkg` gerado.
+
+    O pacote declara a chave com o nome novo e com o anterior, e só um tem o valor. O outro o copia, então a
+    troca segue a cópia até a constante com o valor, para os dois nomes nunca divergirem.
+
+    Parameters
+    ----------
+    text : str
+        O texto do `config_pkg`.
+    name : str
+        O nome novo da chave, como `PRIV_M_INTERRUPTS`.
+    value : bool
+        O valor.
+
+    Returns
+    -------
+    str
+        O texto com o valor trocado.
+
+    Raises
+    ------
+    ValueError
+        Se o pacote não declara a chave com um valor.
+    """
+    copy = re.search(rf"constant\s+{name}\s*:\s*boolean\s*:=\s*(?!(?:true|false)\b)(\w+)\s*;", text)
+    holder = copy[1] if copy else name
+    pattern = rf"(constant\s+{holder}\s*:\s*boolean\s*:=\s*)(?:true|false)\b"
+    text, count = re.subn(pattern, rf"\g<1>{str(value).lower()}", text)
+    if not count:
+        raise ValueError(f"config_pkg without the switch {name}")
+    return text
 
 
 def profile_config_pkg(root: Path, out: Path, name: str, spec: str, ext: set[str]) -> str:
@@ -230,7 +264,7 @@ def profile_config_pkg(root: Path, out: Path, name: str, spec: str, ext: set[str
         O modelo de memória (`--memory`).
     ext : set of str
         As extensões do perfil. A plataforma modular tem interrupções, que exigem Zicsr, então um perfil sem CSR as
-        desliga (`HAS_INTERRUPTS` falso), senão o `config_pkg` falha na elaboração. As extensões fora da matriz do
+        desliga (`PRIV_M_INTERRUPTS` falso), senão o `config_pkg` falha na elaboração. As extensões fora da matriz do
         Core (Zimop, Zicond, Zihintntl e Zihintpause) não entram no nome de `--profile`: o `config_pkg` sai para o
         perfil da matriz e cada uma é ligada ou desligada pelo que o perfil tem.
 
@@ -249,12 +283,11 @@ def profile_config_pkg(root: Path, out: Path, name: str, spec: str, ext: set[str
     )
     text = str(yaml.safe_load(synced.read_text())["sim"]["config_pkg"])
     if is_e(name):
-        text = re.sub(r"(constant IS_E\s*:\s*boolean\s*:=\s*)false", r"\1true", text)
+        text = set_switch(text, "RVE", True)
     if not has_csr(ext):
-        text = re.sub(r"(constant HAS_INTERRUPTS\s*:\s*boolean\s*:=\s*)true", r"\1false", text)
+        text = set_switch(text, "PRIV_M_INTERRUPTS", False)
     for extra in EXTRAS:
-        flag = str(extra in ext).lower()
-        text = re.sub(rf"(constant HAS_{extra.upper()}\s*:\s*boolean\s*:=\s*)(?:true|false)", rf"\g<1>{flag}", text)
+        text = set_switch(text, f"ISA_{extra.upper()}", extra in ext)
     return text
 
 

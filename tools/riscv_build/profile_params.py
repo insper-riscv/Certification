@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 # As extensões que o platform.yaml liga como `extras` e que o gerador sabe acender: cada uma acende o genérico
-# `HAS_<NOME>` do topo e entra, nesta ordem, depois das extensões da matriz. Zihintntl e Zihintpause nunca fazem
+# `ISA_<NOME>` do topo e entra, nesta ordem, depois das extensões da matriz. Zihintntl e Zihintpause nunca fazem
 # parte da matriz do Core. Zimop e Zicond fazem a partir da onda 2 (a matriz do Core as traz); antes dela eram
 # extras. Como o conjunto de extensões de um perfil é só um conjunto, a lista vale para as duas versões da matriz.
 EXTRAS = ("Zimop", "Zicond", "Zihintntl", "Zihintpause")
@@ -32,7 +32,7 @@ def variants(root: Path) -> list[tuple[str, set[str]]]:
     """Lista os perfis do núcleo, cada um com o seu conjunto de extensões.
 
     Um perfil sem Zicclsm não o declara, deixa MISALIGNED_LDST desligado e roda o núcleo com
-    has_zicclsm falso. O Zicntr implica o Zicsr: o hardware liga os dois, e a string da ISA e as
+    isa_zicclsm falso. O Zicntr implica o Zicsr: o hardware liga os dois, e a string da ISA e as
     listas de testes citam os dois.
     """
     listing = subprocess.run(
@@ -150,26 +150,26 @@ def extension_list(ext: set[str], name: str = "rv32i") -> list[str]:
 
 
 def hardware_flags(ext: set[str], name: str = "rv32i") -> dict[str, str]:
-    """Dá os genéricos HAS_* que ligam, no topo de simulação, o que o perfil implementa."""
+    """Dá as chaves ISA_* que ligam, no topo de simulação, o que o perfil implementa."""
     flags = {
-        "HAS_E": is_e(name),
-        "HAS_ZICSR": has_csr(ext),
-        "HAS_ZICCLSM": "Zicclsm" in ext,
-        "HAS_ZICNTR": "Zicntr" in ext,
-        "HAS_ZIHPM": "Zihpm" in ext,
-        "HAS_M": "M" in ext,
-        "HAS_ZMMUL": "Zmmul" in ext,
+        "RVE": is_e(name),
+        "ISA_ZICSR": has_csr(ext),
+        "ISA_ZICCLSM": "Zicclsm" in ext,
+        "ISA_ZICNTR": "Zicntr" in ext,
+        "ISA_ZIHPM": "Zihpm" in ext,
+        "ISA_M": "M" in ext,
+        "ISA_ZMMUL": "Zmmul" in ext,
     }
     if "Zifencei" in ext:
-        flags["HAS_ZIFENCEI"] = True
+        flags["ISA_ZIFENCEI"] = True
     for extra in EXTRAS:
         if extra in ext:
-            flags[f"HAS_{extra.upper()}"] = True
+            flags[f"ISA_{extra.upper()}"] = True
     return {name: str(value).lower() for name, value in flags.items()}
 
 
 def parameter_lines(ext: set[str], name: str = "rv32i") -> str:
-    """Escreve os genéricos HAS_* do perfil como linhas de `sim.parameters` de um config."""
+    """Escreve as chaves ISA_* do perfil como linhas de `sim.parameters` de um config."""
     return "".join(f'    {key}: "{value}"\n' for key, value in hardware_flags(ext, name).items())
 
 

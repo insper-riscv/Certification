@@ -4,7 +4,7 @@ A escolha tem quatro eixos independentes na sintaxe do `--memory` do riscv-tools
 (`int`) ou fora (`ext`) do chip, e a existência da cache de instruções (`icache`) e da de dados (`dcache`).
 Os quatro eixos dão 16 combinações. O topo `modular_sim_top` do Insper-RISC-V só monta a cache de
 instruções dentro do ramo da ROM externa e a de dados dentro do ramo da RAM externa, e não tem genérico
-`HAS_ICACHE` nem `HAS_DCACHE`, então aceita as 4 combinações em que cada cache existe exatamente quando a
+`mem_l1i` nem `mem_l1d`, então aceita as 4 combinações em que cada cache existe exatamente quando a
 sua memória é externa.
 """
 
@@ -150,7 +150,7 @@ def problems(model: MemoryModel, extensions: set[str]) -> list[str]:
         if cache and not external:
             found.append(
                 f"the {letter}cache cannot sit over an internal {name}: modular_sim_top instantiates it only for "
-                f"an external {name} and has no HAS_{letter.upper()}CACHE generic"
+                f"an external {name} and has no mem_l1{letter} generic"
             )
         if external and not cache:
             found.append(
