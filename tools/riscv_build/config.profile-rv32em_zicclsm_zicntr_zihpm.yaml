@@ -9,13 +9,13 @@ isa:
 
 sim:
   parameters:
-    HAS_E: "true"
-    HAS_ZICSR: "true"
-    HAS_ZICCLSM: "true"
-    HAS_ZICNTR: "true"
-    HAS_ZIHPM: "true"
-    HAS_M: "true"
-    HAS_ZMMUL: "false"
+    RVE: "true"
+    ISA_ZICSR: "true"
+    ISA_ZICCLSM: "true"
+    ISA_ZICNTR: "true"
+    ISA_ZIHPM: "true"
+    ISA_M: "true"
+    ISA_ZMMUL: "false"
 
 act:
   target_config: tools/riscv_build/act/profile-rv32em_zicclsm_zicntr_zihpm/test_config.yaml

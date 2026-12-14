@@ -6,13 +6,13 @@ extends: config.modular.yaml
 
 sim:
   parameters:
-    HAS_E: "false"
-    HAS_ZICSR: "true"
-    HAS_ZICCLSM: "true"
-    HAS_ZICNTR: "true"
-    HAS_ZIHPM: "true"
-    HAS_M: "true"
-    HAS_ZMMUL: "false"
+    RVE: "false"
+    ISA_ZICSR: "true"
+    ISA_ZICCLSM: "true"
+    ISA_ZICNTR: "true"
+    ISA_ZIHPM: "true"
+    ISA_M: "true"
+    ISA_ZMMUL: "false"
 
 act:
   target_config: tools/riscv_build/act/profile-rv32im_zicclsm_zicntr_zihpm/test_config.yaml

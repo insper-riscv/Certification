@@ -100,6 +100,9 @@ sim:
     - Insper-RISC-V/Core/src/Zimop/zimop_decode.vhd
     - Insper-RISC-V/Core/src/Zihintntl/zihintntl_decode.vhd
     - Insper-RISC-V/Core/src/Zihintpause/zihintpause_decode.vhd
+    - Insper-RISC-V/Core/src/trace/trace_pkg.vhd
+    - Insper-RISC-V/Core/src/trace/trace_pipe.vhd
+    - Insper-RISC-V/Core/src/trace/trace_retire.vhd
     - Insper-RISC-V/Core/src/core/stage_if.vhd
     - Insper-RISC-V/Core/src/core/stage_id.vhd
     - Insper-RISC-V/Core/src/core/stage_ex.vhd
