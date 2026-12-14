@@ -4,7 +4,7 @@
 
 ## 1. O que a matriz cruza
 
-Cada job de certificação é um par (perfil, modelo de memória). O perfil é um conjunto de extensões do núcleo, como `rv32im_zicntr`. O modelo de memória diz onde ficam a ROM e a RAM da plataforma modular de simulação e quais caches existem. O alvo ACT4 do par (UDB, configuração do Sail, `test_config.yaml`, linker e o config do `certify`) é gerado em tempo de execução e nunca é versionado; os 154 configs versionados de `tools/riscv_build` continuam sendo o que os geradores escrevem, e o CI confere que a geração reproduz o que está commitado.
+Cada job de certificação é um par (perfil, modelo de memória). O perfil é um conjunto de extensões do núcleo, como `rv32im_zicntr`. O modelo de memória diz onde ficam a ROM e a RAM da plataforma modular de simulação e quais caches existem. O alvo ACT4 do par (UDB, configuração do Sail, `test_config.yaml`, linker e o config do `certify`) é gerado em tempo de execução e nunca é versionado; os 150 `config.profile-*.yaml`, `config.flash-*.yaml` e `config.flash-ram-*.yaml` versionados de `tools/riscv_build` continuam sendo o que os geradores escrevem, e o CI confere que a geração reproduz o que está commitado.
 
 ## 2. Os 16 modelos e os 4 que o topo aceita
 
@@ -17,7 +17,7 @@ A escolha tem quatro eixos, na sintaxe `--memory` do `riscv-tools`.
 | `icache` | `on` ou `off` |
 | `dcache` | `on` ou `off` |
 
-Eles dão $2^4 = 16$ combinações. O topo `modular_sim_top` do Insper-RISC-V instancia a cache de instruções apenas no ramo da ROM externa e a de dados apenas no ramo da RAM externa, e não declara os genéricos `HAS_ICACHE` e `HAS_DCACHE`. Por isso a cache existe se, e somente se, a memória que ela serve é externa:
+Eles dão $2^4 = 16$ combinações. O topo `modular_sim_top` do Insper-RISC-V monta a cache de instruções quando a ROM é externa e a de dados quando a RAM é externa, e o topo simulado, `act_modular_top`, não expõe os genéricos `has_icache` e `has_dcache` dele. Por isso a cache existe se, e somente se, a memória que ela serve é externa:
 
 $$\text{icache} \iff \text{rom} = \text{ext}, \qquad \text{dcache} \iff \text{ram} = \text{ext}$$
 
@@ -31,8 +31,8 @@ Sobram 4 combinações aceitas, as arquiteturas `A` (ROM e RAM internas), `B` (R
 | `ext` | `ext` | `on` | `on` | sim | Modelo externo: as duas caches, um roteador por cache e um árbitro para o chip de FLASH. |
 | `int` | qualquer | `on` | qualquer | não | A cache de instruções não existe sobre uma ROM interna. |
 | qualquer | `int` | qualquer | `on` | não | A cache de dados não existe sobre uma RAM interna. |
-| `ext` | qualquer | `off` | qualquer | não | O chip de FLASH fala o protocolo de linha da cache, e o topo não tem genérico para tirá-la. |
-| qualquer | `ext` | qualquer | `off` | não | O chip de RAM fala o protocolo de linha da cache, e o topo não tem genérico para tirá-la. |
+| `ext` | qualquer | `off` | qualquer | não | O chip de FLASH fala o protocolo de linha da cache, e o `act_modular_top` não tem genérico para tirá-la. |
+| qualquer | `ext` | qualquer | `off` | não | O chip de RAM fala o protocolo de linha da cache, e o `act_modular_top` não tem genérico para tirá-la. |
 
 O comando de geração (seção 4) rejeita cada uma das 12 combinações recusadas e diz a razão. Uma cache sobre memória interna só adiciona latência e bloqueios, porque a memória já responde sem espera; essa combinação é válida para o `riscv-tools`, mas nenhum topo de simulação a monta.
 
@@ -67,7 +67,7 @@ O teste `Zifencei-fence.i-00` reescreve o próprio código, então o corpo dele 
 | `rv32em_full_zifencei` | M, Zicclsm, Zicntr, Zihpm, Zifencei, Zimop, Zicond, Zihintntl, Zihintpause | todas as pastas da base juntas | 51 | 1 |
 <!-- /gen -->
 
-A contagem de testes é a dos ELFs que o ACT4 gera para o perfil, isto é, a dos arquivos cujo `REQUIRED_EXTENSIONS` o perfil cobre, incluindo os das extensões que ele implica. Os perfis `rv32i_zicntr` e `rv32i_zihpm` incluem o Zicsr porque os contadores são CSRs. O Zmmul tem perfil próprio porque é a variante de RTL que multiplica sem dividir. Zimop, Zicond, Zihintntl e Zihintpause não fazem parte da matriz de perfis do Core; o núcleo as liga por genéricos do topo (`HAS_ZIMOP`, `HAS_ZICOND`, `HAS_ZIHINTNTL`, `HAS_ZIHINTPAUSE`), e o gerador as aceita no conjunto de extensões do perfil.
+A contagem de testes é a dos ELFs que o ACT4 gera para o perfil, isto é, a dos arquivos cujo `REQUIRED_EXTENSIONS` o perfil cobre, incluindo os das extensões que ele implica. Os perfis `rv32i_zicntr` e `rv32i_zihpm` incluem o Zicsr porque os contadores são CSRs. O Zmmul tem perfil próprio porque é a variante de RTL que multiplica sem dividir. Zihintntl e Zihintpause não fazem parte da matriz de perfis do Core; Zimop e Zicond fazem parte dela, e os perfis de referência os deixam de fora. As quatro são constantes do `config_pkg` da plataforma modular (`HAS_ZIMOP`, `HAS_ZICOND`, `HAS_ZIHINTNTL`, `HAS_ZIHINTPAUSE`), que o gerador liga conforme o conjunto de extensões do perfil.
 
 <!-- gen:total -->
 Os perfis `rv32i_zifencei`, `rv32im_full_zifencei` e `rv32em_full_zifencei` rodam em um só modelo cada (seção 2.1); os outros 15 rodam nos 4. O total do workflow automático é, portanto:
@@ -107,15 +107,17 @@ Os genéricos `ROM_EXTERNAL` e `RAM_EXTERNAL` do `act_modular_top` acompanham o 
 
 | Workflow | Disparo | Cruza | Controles |
 | :--- | :--- | :--- | :--- |
-| `certification (ACT4)` | `pull_request`, `push` na `main` | Os <!-- gen:profiles -->18<!-- /gen --> perfis mínimos com os modelos aceitos (<!-- gen:jobs -->63<!-- /gen --> jobs) | `max-parallel` de 4, `concurrency` por ramo, `act.jobs` de 4 |
+| `certification (ACT4)` | `pull_request`, `push` na `main` e manual | Os <!-- gen:profiles -->18<!-- /gen --> perfis mínimos com os modelos aceitos (<!-- gen:jobs -->63<!-- /gen --> jobs) | `max-parallel` de 4, `concurrency` por ramo, `act.jobs` de 4 |
 | `certification (ACT4, all profiles and memory models)` | Manual, com chave | Todos os perfis (os 120 de referência da matriz do Core, sem Zimop e Zicond, e os mínimos) com os modelos aceitos | `confirmation` (valor do segredo `CERTIFICATION_RUN_SECRET`), `target`, `jobs`, `max-parallel`, `memory`, `only` |
 | `certification (ACT4, one profile and memory model)` | Manual | Um perfil e um modelo | `profile`, `memory`, `target`, `jobs` |
 
-A entrada `target` vale `simulated` (GHDL em runners do GitHub) ou `real` (a placa DE0-CV, em um runner self-hosted). O valor `real` termina o workflow com uma mensagem, porque o runner da placa não está configurado. Todas as entradas chegam ao shell por variáveis de ambiente e passam por uma lista branca de caracteres antes do uso, e o job `plan` imprime a matriz no log e no resumo do job antes de qualquer simulação.
+A entrada `target` dos dois workflows manuais vale `simulated` (GHDL) ou `real` (a placa DE0-CV, em um runner self-hosted). O valor `real` termina o workflow com uma mensagem, porque o runner da placa não está configurado. Todas as entradas chegam ao shell por variáveis de ambiente e passam por uma lista branca de caracteres antes do uso, e a matriz é impressa no log e no resumo do job antes de qualquer simulação.
+
+A matriz de todos os perfis, com `memory` em `all` e `only` vazio, passa do limite de 256 jobs de um run do GitHub (só os perfis de referência somam $60 \times 4 + 60 \times 1 = 300$ pares), e o job `Certification: Plan` a recusa. Reduza a matriz com `memory` ou `only`.
 
 ### 5.1. Onde os jobs rodam
 
-O job `act4` dos workflows `certification (ACT4)` e `certification (ACT4, all profiles and memory models)` roda nos runners self-hosted com o rótulo `cert`, um por estação de trabalho, e cada runner executa um job por vez. Por isso o `max-parallel` é 4. Os jobs `Certification: Plan`, `CI: Reuse`, `VHDL: Check`, `Certification: ACT4 (all)`, `Repository: Guides`, `Repository: Version-Bump` e `Repository: Tree` rodam em `ubuntu-26.04`, hospedados pelo GitHub.
+O job `act4` dos workflows `certification (ACT4)` e `certification (ACT4, all profiles and memory models)` roda nos runners self-hosted com o rótulo `cert`, um por estação de trabalho, e cada runner executa um job por vez. Por isso o `max-parallel` é 4. O workflow de um só par roda em `ubuntu-26.04`. Os jobs `Certification: Plan`, `CI: Reuse`, `VHDL: Check`, `Certification: ACT4 (all)`, `Repository: Guides`, `Repository: Version-Bump` e `Repository: Tree` rodam em `ubuntu-26.04`, hospedados pelo GitHub.
 
 | Condição | Runner do job `act4` |
 | :--- | :--- |

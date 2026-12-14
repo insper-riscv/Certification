@@ -60,6 +60,7 @@ The CI runs the jobs below on every Pull Request.
 | `Repository: Guides` | The Markdown and Bash guides, with `riscv-tools --root . check-guides --lang markdown,bash` in the `ci-elf` image |
 | `Repository: Version-Bump` | The version of `pyproject.toml` and `uv.lock` above the one on `main` when the PR changes more than documentation, submodules and CI |
 | `VHDL: Check` | The generated targets against the generators and the VHDL style |
+| `Certification: Plan` | Builds and prints the matrix of pairs of the automatic workflow |
 | `Certification: ACT4 (<profile> / <memory>)` | The ACT4 certification of each pair of profile and memory model |
 | `Certification: ACT4 (all)` | Passes when the jobs above passed and every pair passed or was reused |
 | `CI: Reuse` | Computes the key of each pair and takes out of the matrix the ones that already passed with the same key |

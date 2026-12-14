@@ -26,7 +26,7 @@ The three HTIF words sit at the end of the RAM, at `0x001FFFE0` (`tohost`), `0x0
 | File | Generator |
 | :--- | :--- |
 | `tools/riscv_build/config.platform-*.yaml` | `riscv-tools platform sync`, from the submodule |
-| `tools/riscv_build/config.modular.yaml` | `gen_profiles.py`, with the sources of `config.platform-de0-cv.yaml` |
+| `tools/riscv_build/config.modular.yaml` | `gen_profiles.py`, with the sources of the `config.yaml` of the modular platform of the submodule (`src/simulation/modular`) |
 | `tools/riscv_build/act/profile-*/` and `config.profile-*.yaml` | `gen_profiles.py`, one per profile of the matrix |
 | `tools/riscv_build/act/flash-*/`, `act/flash-ram-*/` and `config.flash-*.yaml` | `gen_flash_profiles.py`, one per profile with Zifencei |
 | `build/target/` (target of a profile on a memory model) | `gen_profiles.py --profile ... --memory ... --out ...`, at run time and not versioned; see [the certification matrix](matrix.md) |
