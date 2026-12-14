@@ -8,8 +8,8 @@ Usage, from the root of the Certification repository:
 For each profile it writes tools/riscv_build/act/profile-<name>/ (UDB, Sail configuration and
 test configuration) and tools/riscv_build/config.profile-<name>.yaml, to run with
 `riscv-tools --config tools/riscv_build/config.profile-<name>.yaml certify`. A profile with
-Zifencei needs the caches and has no config here (gen_flash_profiles.py writes it, for the platform with the ROM
-and the RAM behind the caches); the others extend config.modular.yaml.
+Zifencei needs the caches and has no config here (gen_flash_profiles.py writes it, for the platform with both
+memories behind the caches); the others extend config.modular.yaml.
 
 To certify one profile on one memory model without committing anything, generate its target at run time:
 
@@ -84,7 +84,7 @@ for name, ext in VARIANTS:
 
     # certify config: the profile on the modular platform with the memories inside the chip
     # (config.modular.yaml) and only what is the profile's. A profile with Zifencei needs the caches:
-    # it runs with the FLASH and the RAM behind them (gen_flash_profiles.py), so it has no config here.
+    # it runs with both memories behind them (gen_flash_profiles.py), so it has no config here.
     exts = extension_list(ext, name)
     # RV32E: the toolchain builds with -march=rv32e and -mabi=ilp32e
     isa_lines = "\nisa:\n  base: e\n" if is_e(name) else ""

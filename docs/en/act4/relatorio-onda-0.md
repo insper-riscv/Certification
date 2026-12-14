@@ -24,7 +24,7 @@ Each profile ran in a container of the `ci-act4` image on a distinct workstation
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `profile-rv32i` (control) | I | on-chip memories | 39 | 39 passed | 417 s |
 | `profile-rv32im` | I, M, Zmmul | on-chip memories | 51 | 51 passed | 541 s |
-| `flash-rv32im_zicclsm_zicntr_zihpm_zifencei` | I, M, Zmmul, Zicsr, Zicntr, Zihpm, Zifencei, Zicclsm | FLASH and RAM behind the caches | 67 | 67 passed | 656 s |
+| `flash-rv32im_zicclsm_zicntr_zihpm_zifencei` | I, M, Zmmul, Zicsr, Zicntr, Zihpm, Zifencei, Zicclsm | Instruction and data memory behind the caches | 67 | 67 passed | 656 s |
 | `adhoc-zimop` | I, Zimop | on-chip memories | 79 | 79 passed | 741 s |
 | `adhoc-zicond` | I, Zicond | on-chip memories | 41 | 41 passed | 397 s |
 | `adhoc-todas` | I, M, Zmmul, Zicsr, Zicntr, Zihpm, Zicclsm, Zimop, Zicond, Zihintntl, Zihintpause | on-chip memories | 113 | 113 passed | 1100 s |

@@ -35,14 +35,14 @@ def test_generated_target_follows_the_memory_model(tmp_path: Path) -> None:
 
 
 def test_generated_target_with_internal_memories_has_no_images(tmp_path: Path) -> None:
-    """Sem memória externa, o config não aponta imagens de SDRAM nem variante de RAM."""
+    """Sem memória externa, o config não aponta imagens de SDRAM nem variante na memória de dados."""
     model = memory_models.parse("rom=int,ram=int,icache=off,dcache=off")
     text = target_gen.write_generated(ROOT, tmp_path, "rv32i", set(), model, None).read_text()
     assert 'ROM_EXTERNAL: "false"' in text and "sdram_base" not in text and "ram_tests" not in text
 
 
 def test_board_target_maps_flash_and_sdram(tmp_path: Path) -> None:
-    """O alvo da placa põe a FLASH em 0x1000 e a SDRAM em 0x40000000 no Sail, e o config estende o da DE0-CV."""
+    """O alvo da placa põe as instruções em 0x1000 e os dados em 0x40000000 no Sail, e o config estende o da DE0-CV."""
     config = target_gen.write_board(ROOT, tmp_path, "rv32im_zifencei", {"M", "Zifencei"}, None)
     text = config.read_text()
     assert "config.platform-de0-cv.yaml" in text and "flash_entry: 0x1200" in text and "sdram_base: 0x40000000" in text

@@ -5,7 +5,7 @@ the chips, as if the host had loaded it, and the boot memory jumps to the first 
 end through the HTIF `tohost` word, which is a word of the RAM chip: the testbench reads it from the chip
 model through the word debug port (the same view the host has), a PASS being 1 and any other odd value a FAIL.
 
-Must stay in sync with ../rv32im-min/link.ld: the RAM starts at 0x00100000 and ends at 0x001FFFE0, where tohost sits.
+Must stay in sync with ../rv32im-min/link.ld: the data memory starts at 0x00100000 and ends at 0x001FFFE0, where tohost sits.
 """
 
 import os

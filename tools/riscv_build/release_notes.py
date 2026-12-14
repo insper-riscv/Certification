@@ -339,10 +339,10 @@ def make_notes(args: argparse.Namespace, when: datetime, title: str, results: li
         "",
         "## 4. Combinações de memória",
         "",
-        ("Cada linha é um job: o perfil rodou com a ROM e a RAM dentro ou fora do chip, e com as caches ligadas exatamente "
+        ("Cada linha é um job: o perfil rodou com as memórias de instruções e de dados dentro ou fora do chip, e com as caches ligadas exatamente "
          "quando a memória é externa."),
         "",
-        "| Perfil | ROM | RAM | Cache de instruções | Cache de dados | Arquitetura | ELFs |",
+        "| Perfil | Memória de instruções | Memória de dados | Cache de instruções | Cache de dados | Arquitetura | ELFs |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | ---: |",
     ]
     for r in results:
