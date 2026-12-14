@@ -33,7 +33,7 @@ As três palavras do HTIF ficam no fim da RAM, em `0x001FFFE0` (`tohost`), `0x00
 
 Os alvos de `act/profile-*/` (120), `act/flash-*/` (60) e `act/flash-ram-*/` (30) e os `config.profile-*.yaml` (60), `config.flash-*.yaml` (60) e `config.flash-ram-*.yaml` (30) são versionados; os geradores só os reescrevem quando a matriz do Core ou o gerador muda. Em tempo de execução e sem versionar fica só o `build/target/`.
 
-Os perfis de base RV32E (`rv32e*` e `rv32em*`) usam `isa.base: e`, o genérico `HAS_E` e o ABI `ilp32e`. O UDB publicado não declara a extensão `E`, então o UDB desses perfis traz `arch_overlay: rv32e`, e `sh tools/riscv_build/install_udb_overlay.sh` instala em `ci-act4` a pasta `tools/riscv_build/act/udb-overlay` com essa extensão antes do `certify`.
+Os perfis de base RV32E (`rv32e*` e `rv32em*`) usam `isa.base: e`, o genérico `RVE` e o ABI `ilp32e`. O UDB publicado não declara a extensão `E`, então o UDB desses perfis traz `arch_overlay: rv32e`, e `sh tools/riscv_build/install_udb_overlay.sh` instala em `ci-act4` a pasta `tools/riscv_build/act/udb-overlay` com essa extensão antes do `certify`.
 
 ## 4. Como rodar um perfil
 

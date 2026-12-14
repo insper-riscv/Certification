@@ -17,11 +17,11 @@ A escolha tem quatro eixos, na sintaxe `--memory` do `riscv-tools`.
 | `icache` | `on` ou `off` |
 | `dcache` | `on` ou `off` |
 
-Eles dão $2^4 = 16$ combinações. O topo `modular_sim_top` do Insper-RISC-V instancia a cache de instruções apenas no ramo da ROM externa e a de dados apenas no ramo da RAM externa, e não declara os genéricos `HAS_ICACHE` e `HAS_DCACHE`. Por isso a cache existe se, e somente se, a memória que ela serve é externa:
+Eles dão $2^4 = 16$ combinações. O topo `modular_sim_top` do Insper-RISC-V instancia a cache de instruções apenas no ramo da ROM externa e a de dados apenas no ramo da RAM externa, e não declara os genéricos `mem_l1i` e `mem_l1d`. Por isso a cache existe se, e somente se, a memória que ela serve é externa:
 
 $$\text{icache} \iff \text{rom} = \text{ext}, \qquad \text{dcache} \iff \text{ram} = \text{ext}$$
 
-Sobram 4 combinações aceitas, as arquiteturas `A` (ROM e RAM internas), `B` (ROM interna e RAM externa com cache de dados), `C` (ROM externa com cache de instruções e RAM interna) e `D` (as duas externas, com as duas caches); são os modelos `integrated`, `external-data`, `external-instruction` e `external` do topo. O GHDL confirma: ao elaborar `act_modular_top` com `ROM_EXTERNAL` e `RAM_EXTERNAL` nos quatro valores, a elaboração chega à carga das imagens de memória; ao pedir `HAS_ICACHE` ou `HAS_DCACHE`, ela termina com `cannot find in top entity generic`.
+Sobram 4 combinações aceitas, as arquiteturas `A` (ROM e RAM internas), `B` (ROM interna e RAM externa com cache de dados), `C` (ROM externa com cache de instruções e RAM interna) e `D` (as duas externas, com as duas caches); são os modelos `integrated`, `external-data`, `external-instruction` e `external` do topo. O GHDL confirma: ao elaborar `act_modular_top` com `ROM_EXTERNAL` e `RAM_EXTERNAL` nos quatro valores, a elaboração chega à carga das imagens de memória; ao pedir `mem_l1i` ou `mem_l1d`, ela termina com `cannot find in top entity generic`.
 
 | `rom` | `ram` | `icache` | `dcache` | Aceita | Motivo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -67,7 +67,7 @@ O teste `Zifencei-fence.i-00` reescreve o próprio código, então o corpo dele 
 | `rv32em_full_zifencei` | M, Zicclsm, Zicntr, Zihpm, Zifencei, Zimop, Zicond, Zihintntl, Zihintpause | todas as pastas da base juntas | 51 | 1 |
 <!-- /gen -->
 
-A contagem de testes é a dos ELFs que o ACT4 gera para o perfil, isto é, a dos arquivos cujo `REQUIRED_EXTENSIONS` o perfil cobre, incluindo os das extensões que ele implica. Os perfis `rv32i_zicntr` e `rv32i_zihpm` incluem o Zicsr porque os contadores são CSRs. O Zmmul tem perfil próprio porque é a variante de RTL que multiplica sem dividir. Zimop, Zicond, Zihintntl e Zihintpause não fazem parte da matriz de perfis do Core; o núcleo as liga por genéricos do topo (`HAS_ZIMOP`, `HAS_ZICOND`, `HAS_ZIHINTNTL`, `HAS_ZIHINTPAUSE`), e o gerador as aceita no conjunto de extensões do perfil.
+A contagem de testes é a dos ELFs que o ACT4 gera para o perfil, isto é, a dos arquivos cujo `REQUIRED_EXTENSIONS` o perfil cobre, incluindo os das extensões que ele implica. Os perfis `rv32i_zicntr` e `rv32i_zihpm` incluem o Zicsr porque os contadores são CSRs. O Zmmul tem perfil próprio porque é a variante de RTL que multiplica sem dividir. Zimop, Zicond, Zihintntl e Zihintpause não fazem parte da matriz de perfis do Core; o núcleo as liga por constantes do `config_pkg` (`ISA_ZIMOP`, `ISA_ZICOND`, `ISA_ZIHINTNTL`, `ISA_ZIHINTPAUSE`), e o gerador as aceita no conjunto de extensões do perfil.
 
 <!-- gen:total -->
 Os perfis `rv32i_zifencei`, `rv32im_full_zifencei` e `rv32em_full_zifencei` rodam em um só modelo cada (seção 2.1); os outros 15 rodam nos 4. O total do workflow automático é, portanto:
