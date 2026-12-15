@@ -2,11 +2,11 @@
 -- Topo de simulação do ACT4: a plataforma modular com os nomes de porta dos testbenches
 --
 -- Envolve o modular_sim_top do Insper-RISC-V e dá a ele as portas que os testbenches desta
--- pasta (test_act.py e test_act_sdram.py) observam. Com rom_external e ram_external falsos é o
--- modelo integrated, e o testbench vê o barramento da RAM do núcleo; com os dois verdadeiros é o
--- modelo external, em que a ROM e a RAM ficam atrás das caches e o testbench lê o tohost do chip
--- de RAM pela porta de depuração. Os tamanhos são os da plataforma: ROM e RAM de 1 MB e caches de
--- 4 kbit.
+-- pasta (test_act.py e test_act_sdram.py) observam. Com instr_external e data_external falsos é o
+-- modelo integrated, e o testbench vê o barramento da memória de dados; com os dois verdadeiros é o
+-- modelo external, em que as memórias de instruções e de dados ficam atrás das caches e o testbench
+-- lê o tohost do chip de RAM pela porta de depuração. Os tamanhos são os da plataforma: as duas memórias
+-- de 1 MB e caches de 4 kbit.
 -- =============================================================================
 
 library ieee;
@@ -16,14 +16,14 @@ entity act_modular_top is
   generic (
     -- Imagem da BOOT_MEMORY, uma palavra de 32 bits por linha em hexadecimal.
     boot_memory_file : string  := "default.hex";
-    -- Imagem da ROM, a partir do endereço 0.
-    rom_file      : string  := "default.hex";
-    -- Imagem da RAM, a partir da sua base.
-    ram_file      : string  := "";
-    -- A ROM fica atrás da cache de instruções.
-    rom_external  : boolean := false;
-    -- A RAM fica atrás da cache de dados.
-    ram_external  : boolean := false;
+    -- Imagem da memória de instruções, a partir do endereço 0.
+    instr_file    : string  := "default.hex";
+    -- Imagem da memória de dados, a partir da sua base.
+    data_file     : string  := "";
+    -- A memória de instruções fica atrás da sua cache.
+    instr_external : boolean := false;
+    -- A memória de dados fica atrás da sua cache.
+    data_external : boolean := false;
     -- Bordas até a primeira palavra do chip de FLASH.
     flash_first_latency : natural := 24;
     -- Bordas entre as palavras seguintes da mesma linha do chip de FLASH.
@@ -42,16 +42,16 @@ entity act_modular_top is
     i_dbg_word_addr  : in  std_logic_vector(23 downto 0) := (others => '0');
     -- Palavra do chip de RAM no índice de i_dbg_word_addr.
     o_dbg_word_data  : out std_logic_vector(31 downto 0);
-    -- Acesso à RAM interna do núcleo.
-    o_ram_en         : out std_logic;
-    -- Habilita a escrita na RAM.
-    o_ram_wren       : out std_logic;
-    -- Endereço do acesso à RAM.
-    o_ram_addr       : out std_logic_vector(31 downto 0);
-    -- Dado a escrever na RAM.
-    o_ram_wdata      : out std_logic_vector(31 downto 0);
-    -- Habilitação de bytes da escrita na RAM.
-    o_ram_byteena    : out std_logic_vector(3 downto 0)
+    -- Acesso à memória de dados interna do núcleo.
+    o_dmem_en       : out std_logic;
+    -- Habilita a escrita na memória de dados.
+    o_dmem_wren     : out std_logic;
+    -- Endereço do acesso à memória de dados.
+    o_dmem_addr     : out std_logic_vector(31 downto 0);
+    -- Dado a escrever na memória de dados.
+    o_dmem_wdata    : out std_logic_vector(31 downto 0);
+    -- Habilitação de bytes da escrita na memória de dados.
+    o_dmem_byteena  : out std_logic_vector(3 downto 0)
   );
 end entity act_modular_top;
 
@@ -60,10 +60,10 @@ begin
   u_top : entity work.modular_sim_top
     generic map (
       boot_memory_file       => boot_memory_file,
-      rom_file            => rom_file,
-      ram_file            => ram_file,
-      rom_external        => rom_external,
-      ram_external        => ram_external,
+      instr_file         => instr_file,
+      data_file          => data_file,
+      instr_external     => instr_external,
+      data_external      => data_external,
       flash_first_latency => flash_first_latency,
       flash_next_latency  => flash_next_latency,
       ext_ram_latency     => ext_ram_latency
@@ -73,10 +73,10 @@ begin
       i_rst           => i_rst,
       i_dbg_word_addr => i_dbg_word_addr,
       o_dbg_word_data => o_dbg_word_data,
-      o_ram_en        => o_ram_en,
-      o_ram_wren      => o_ram_wren,
-      o_ram_addr      => o_ram_addr,
-      o_ram_wdata     => o_ram_wdata,
-      o_ram_byteena   => o_ram_byteena
+      o_dmem_en      => o_dmem_en,
+      o_dmem_wren    => o_dmem_wren,
+      o_dmem_addr    => o_dmem_addr,
+      o_dmem_wdata   => o_dmem_wdata,
+      o_dmem_byteena => o_dmem_byteena
     );
 end architecture structural;

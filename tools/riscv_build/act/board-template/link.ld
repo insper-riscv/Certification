@@ -1,15 +1,15 @@
-/* Linker script of the ACT4 target of the platform with the FLASH behind the caches.
+/* Linker script of the ACT4 target of the platform with the instruction memory behind the caches.
  *
- * The code and the constants of the test sit in the FLASH, a chip at 0x00001000 (its first 0x200 bytes are the header page and the payload of the bank that the boot memory validates, written by the host) that the core reaches
- * through the instruction and the data cache; the data, the stack and the HTIF words sit in the SDRAM
- * at 0x40000000. The simulation and the board load the ELF as the host does: the FLASH image and the
- * SDRAM image are written at the address each section runs from, and the boot memory only jumps to the
+ * The code and the constants of the test sit in the instruction memory, a FLASH chip at 0x00001000 (its first 0x200 bytes are the header page and the payload of the bank that the boot memory validates, written by the host) that the core reaches
+ * through the instruction and the data cache; the data, the stack and the HTIF words sit in the data
+ * memory, in the SDRAM at 0x40000000. The simulation and the board load the ELF as the host does: the
+ * instruction memory image and the data memory image are written at the address each section runs from, and the boot memory only jumps to the
  * first instruction.
  *
  * The map is the one in sail.json (memory.regions) and in the testbench:
  *
- *   0x00001200  code of the test and of the model macros, then .rodata (the FLASH, read-only)
- *   0x40000000  .data, .bss and the stack, one after the other (the SDRAM)
+ *   0x00001200  code of the test and of the model macros, then .rodata (instruction memory, read-only)
+ *   0x40000000  .data, .bss and the stack, one after the other (data memory, in the SDRAM)
  *   0x400FFFE0  end of the data region proper; the last 32 bytes hold, outside the region of the
  *               linker (so the sections of the test never reach them):
  *                 0x400FFFE0  tohost     (8 bytes, HTIF)
@@ -34,7 +34,7 @@ PROVIDE(__stack_size = STACK_SIZE);
 PROVIDE(__num_harts = NUM_HARTS);
 
 /* Explicit segments, without the ELF headers: a section aligned to 16 KB (the jump tests) would
- * otherwise start the first segment at the headers, at an address below the FLASH. */
+ * otherwise start the first segment at the headers, at an address below the instruction memory. */
 PHDRS
 {
   code PT_LOAD FLAGS(5);
@@ -49,7 +49,7 @@ SECTIONS
   .text.rvmodel . : { *(.text.rvmodel) *(.text.rvmodel.*) *(.text) *(.text.*) } > flash
   .rodata . : { *(.rodata) *(.rodata.*) *(.srodata) *(.srodata.*) } > flash
 
-  ASSERT(. <= ORIGIN(flash) + LENGTH(flash), "the test does not fit in the FLASH of the target")
+  ASSERT(. <= ORIGIN(flash) + LENGTH(flash), "the test does not fit in the instruction memory of the target")
 
   .data ORIGIN(mem) : {
     . = ALIGN(4);
@@ -71,7 +71,7 @@ SECTIONS
   . += __stack_size * __num_harts;
   __stack_top = .;
 
-  ASSERT(. <= ORIGIN(mem) + LENGTH(mem), "the data of the test does not fit in the SDRAM region of the target")
+  ASSERT(. <= ORIGIN(mem) + LENGTH(mem), "the data of the test does not fit in the data memory region of the target")
 
   /* The HTIF words, from RVMODEL_DATA_SECTION, at the end of the data region. */
   .tohost ORIGIN(mem) + LENGTH(mem) (NOLOAD) : { *(.tohost) } :htif

@@ -1,5 +1,5 @@
-# The ACT4 track on the modular simulation platform (Insper-RISC-V, src/simulation/modular): the ROM and the RAM of
-# 1 MB each, inside the chip (integrated model) or behind the caches of 4 kbit (external model, for the
+# The ACT4 track on the modular simulation platform (Insper-RISC-V, src/simulation/modular): the instruction and data
+# memories of 1 MB each, inside the chip (integrated model) or behind the caches of 4 kbit (external model, for the
 # profiles with Zifencei). Written by gen_profiles.py from the config.yaml of the modular platform of the Insper-RISC-V submodule; nobody edits it.
 #
 # The VHDL comes from the Insper-RISC-V submodule; the top that cocotb drives is act_modular_top, which gives
@@ -26,145 +26,160 @@ sim:
   ghdl_std: "08"
   # In dependency order, relative to this project's root.
   vhdl_sources:
-    - Insper-RISC-V/Common-Components/src/utils_pkg.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/utils_pkg.vhd
     - Insper-RISC-V/src/simulation/modular/config_pkg.vhd
     - Insper-RISC-V/src/simulation/modular/modular_map_pkg.vhd
     - Insper-RISC-V/Platform/src/interconnect/interconnect_pkg.vhd
     - Insper-RISC-V/Platform/src/interconnect/ext_interconnect.vhd
-    - Insper-RISC-V/Core/src/shared/pipeline_types.vhd
-    - Insper-RISC-V/Core/src/shared/byte_mask_consts.vhd
-    - Insper-RISC-V/Core/src/shared/opcode_consts.vhd
-    - Insper-RISC-V/Core/src/shared/funct3_consts.vhd
-    - Insper-RISC-V/Core/src/shared/funct7_consts.vhd
-    - Insper-RISC-V/Core/src/shared/alu_consts.vhd
-    - Insper-RISC-V/Core/src/shared/ext_imm_consts.vhd
-    - Insper-RISC-V/Core/src/shared/ext_ram_consts.vhd
-    - Insper-RISC-V/Core/src/shared/wb_sel_consts.vhd
-    - Insper-RISC-V/Core/src/shared/pc_src_consts.vhd
-    - Insper-RISC-V/Core/src/shared/mem_map_consts.vhd
-    - Insper-RISC-V/Core/src/shared/word_consts.vhd
-    - Insper-RISC-V/Core/src/shared/fwd_consts.vhd
-    - Insper-RISC-V/Core/src/Zicond/zicond_consts.vhd
-    - Insper-RISC-V/Core/src/M/muldiv_consts.vhd
-    - Insper-RISC-V/Core/src/Zicsr/trap_consts.vhd
-    - Insper-RISC-V/Core/src/Zicsr/csr_addr_consts.vhd
-    - Insper-RISC-V/Core/src/Zicsr/csr_event_consts.vhd
-    - Insper-RISC-V/Core/src/Zimop/zimop_consts.vhd
-    - Insper-RISC-V/Core/src/Zicsr/csr_value_consts.vhd
-    - Insper-RISC-V/Core/src/Zicsr/irq_consts.vhd
-    - Insper-RISC-V/Core/src/Zihintntl/zihintntl_consts.vhd
-    - Insper-RISC-V/Core/src/Zihintpause/zihintpause_consts.vhd
-    - Insper-RISC-V/Common-Components/src/adder.vhd
-    - Insper-RISC-V/Common-Components/src/generic_register.vhd
-    - Insper-RISC-V/Common-Components/src/flip_flop.vhd
-    - Insper-RISC-V/Common-Components/src/clearable_register.vhd
-    - Insper-RISC-V/Common-Components/src/mux_2x1.vhd
-    - Insper-RISC-V/Common-Components/src/mux_4x1.vhd
-    - Insper-RISC-V/Common-Components/src/mux_8x1.vhd
-    - Insper-RISC-V/Common-Components/src/mux_tree.vhd
-    - Insper-RISC-V/Common-Components/src/mux_16x1.vhd
-    - Insper-RISC-V/Common-Components/src/mux_32x1.vhd
-    - Insper-RISC-V/Common-Components/src/mux_64x1.vhd
-    - Insper-RISC-V/Common-Components/src/onehot_decoder.vhd
-    - Insper-RISC-V/Core/src/shared/reg_file.vhd
-    - Insper-RISC-V/Core/src/shared/control_unit.vhd
-    - Insper-RISC-V/Core/src/shared/bubble_mux.vhd
-    - Insper-RISC-V/Core/src/shared/forwarding_match.vhd
-    - Insper-RISC-V/Core/src/shared/forwarding_unit.vhd
-    - Insper-RISC-V/Core/src/shared/hazard_detection_unit.vhd
-    - Insper-RISC-V/Core/src/shared/pc_fetch.vhd
-    - Insper-RISC-V/Core/src/shared/reg_if_id.vhd
-    - Insper-RISC-V/Core/src/shared/reg_id_ex.vhd
-    - Insper-RISC-V/Core/src/shared/reg_ex_mem.vhd
-    - Insper-RISC-V/Core/src/shared/reg_mem_wb.vhd
-    - Insper-RISC-V/Core/src/I-E/alu.vhd
-    - Insper-RISC-V/Core/src/I-E/extender_imm.vhd
-    - Insper-RISC-V/Core/src/I-E/extender_ram.vhd
-    - Insper-RISC-V/Core/src/I-E/store_manager.vhd
-    - Insper-RISC-V/Core/src/M/m_decode.vhd
-    - Insper-RISC-V/Core/src/M/booth_multiplier_rv32.vhd
-    - Insper-RISC-V/Core/src/M/dsp_multiplier_rv32.vhd
-    - Insper-RISC-V/Core/src/M/non_restoring_divider_rv32.vhd
-    - Insper-RISC-V/Core/src/M/muldiv_fusion.vhd
-    - Insper-RISC-V/Core/src/M/multdiv.vhd
-    - Insper-RISC-V/Core/src/Zicclsm/misaligned_unit.vhd
-    - Insper-RISC-V/Core/src/Zicond/zicond_decode.vhd
-    - Insper-RISC-V/Core/src/Zicond/zicond_unit.vhd
-    - Insper-RISC-V/Common-Components/src/counter64.vhd
-    - Insper-RISC-V/Core/src/Zicntr/tick_divider.vhd
-    - Insper-RISC-V/Core/src/Zihpm/hpm_counter_bank.vhd
-    - Insper-RISC-V/Core/src/Zicsr/csr_decode.vhd
-    - Insper-RISC-V/Core/src/Zicsr/csr_file.vhd
-    - Insper-RISC-V/Core/src/Zicsr/trap_unit.vhd
-    - Insper-RISC-V/Core/src/Zifencei/fencei_unit.vhd
-    - Insper-RISC-V/Core/src/Zimop/zimop_decode.vhd
-    - Insper-RISC-V/Core/src/Zihintntl/zihintntl_decode.vhd
-    - Insper-RISC-V/Core/src/Zihintpause/zihintpause_decode.vhd
-    - Insper-RISC-V/Core/src/core/stage_if.vhd
-    - Insper-RISC-V/Core/src/core/stage_id.vhd
-    - Insper-RISC-V/Core/src/core/stage_ex.vhd
-    - Insper-RISC-V/Core/src/core/stage_mem.vhd
-    - Insper-RISC-V/Core/src/core/stage_wb.vhd
-    - Insper-RISC-V/Core/src/core/core.vhd
-    - Insper-RISC-V/Memory/src/cache/SoC/cache_pkg.vhd
-    - Insper-RISC-V/Memory/src/cache/SoC/dcache.vhd
-    - Insper-RISC-V/Memory/src/cache/SoC/icache.vhd
-    - Insper-RISC-V/Memory/src/cache/SoC/flash_arbiter.vhd
-    - Insper-RISC-V/Memory/src/cache/SoC/mem_region_router.vhd
-    - Insper-RISC-V/Memory/src/cache/SoC/ifetch_bridge.vhd
-    - Insper-RISC-V/Peripherals/src/TIMER/soc/alu_ge_unsigned.vhd
-    - Insper-RISC-V/Peripherals/src/CLINT/soc/clint_consts.vhd
-    - Insper-RISC-V/Peripherals/src/CLINT/soc/clint.vhd
-    - Insper-RISC-V/Peripherals/src/PLIC/soc/plic_consts.vhd
-    - Insper-RISC-V/Peripherals/src/PLIC/soc/plic_gateway.vhd
-    - Insper-RISC-V/Peripherals/src/PLIC/soc/plic_arbiter.vhd
-    - Insper-RISC-V/Peripherals/src/PLIC/soc/plic.vhd
-    - Insper-RISC-V/Common-Components/src/tristate_buffer_1bit.vhd
-    - Insper-RISC-V/Peripherals/src/TIMER/soc/counter_overflow.vhd
-    - Insper-RISC-V/Peripherals/src/TIMER/soc/clock_prescaler.vhd
-    - Insper-RISC-V/Peripherals/src/TIMER/soc/timer_operation_decoder.vhd
-    - Insper-RISC-V/Peripherals/src/TIMER/soc/timer.vhd
-    - Insper-RISC-V/Common-Components/src/synchronizer.vhd
-    - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_pads.vhd
-    - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_pkg.vhd
-    - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
-    - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_cell.vhd
-    - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_group.vhd
-    - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio.vhd
-    - Insper-RISC-V/Peripherals/src/display/soc/hex_to_seg7.vhd
-    - Insper-RISC-V/Peripherals/src/display/soc/seg_display.vhd
-    - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uart2BusTop_pkg.vhd
-    - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/baudGen.vhd
-    - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartRx.vhd
-    - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTx.vhd
-    - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTop.vhd
-    - Insper-RISC-V/Peripherals/src/UART/serial/uart_fifo.vhd
-    - Insper-RISC-V/Peripherals/src/UART/serial/uart.vhd
-    - Insper-RISC-V/Peripherals/src/UART/jtag/jtag_uart.vhd
-    - Insper-RISC-V/Peripherals/src/UART/console/console.vhd
-    - Insper-RISC-V/Peripherals/src/flash-controller/soc/flash_controller.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/pipeline_types.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/decode_pkg.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/byte_mask_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/opcode_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/funct3_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/funct7_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/alu_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/ext_imm_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/ext_dmem_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/wb_sel_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/pc_src_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/mem_map_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/word_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/fwd_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicond/zicond_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/M/muldiv_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/trap_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/csr_addr_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/csr_event_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zimop/zimop_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/csr_value_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/irq_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zihintntl/zihintntl_consts.vhd
+    - Insper-RISC-V/Platform/Core/src/Zihintpause/zihintpause_consts.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/adder.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/generic_register.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/flip_flop.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/clearable_register.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/mux_2x1.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/mux_4x1.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/mux_8x1.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/mux_tree.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/mux_16x1.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/mux_32x1.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/mux_64x1.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/onehot_decoder.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/reg_file.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/control_unit.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/bubble_mux.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/forwarding_match.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/forwarding_unit.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/hazard_detection_unit.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/pc_fetch.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/reg_if_id.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/reg_id_ex.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/reg_ex_mem.vhd
+    - Insper-RISC-V/Platform/Core/src/shared/reg_mem_wb.vhd
+    - Insper-RISC-V/Platform/Core/src/I-E/alu.vhd
+    - Insper-RISC-V/Platform/Core/src/I-E/extender_imm.vhd
+    - Insper-RISC-V/Platform/Core/src/I-E/extender_dmem.vhd
+    - Insper-RISC-V/Platform/Core/src/I-E/store_manager.vhd
+    - Insper-RISC-V/Platform/Core/src/M/m_decode.vhd
+    - Insper-RISC-V/Platform/Core/src/M/booth_multiplier_rv32.vhd
+    - Insper-RISC-V/Platform/Core/src/M/dsp_multiplier_rv32.vhd
+    - Insper-RISC-V/Platform/Core/src/M/non_restoring_divider_rv32.vhd
+    - Insper-RISC-V/Platform/Core/src/M/muldiv_fusion.vhd
+    - Insper-RISC-V/Platform/Core/src/M/multdiv.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicclsm/misaligned_unit.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicond/zicond_decode.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicond/zicond_unit.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/counter64.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicntr/tick_divider.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicntr/csr_counter_bank.vhd
+    - Insper-RISC-V/Platform/Core/src/Zihpm/hpm_counter_bank.vhd
+    - Insper-RISC-V/Platform/Core/src/Zihpm/csr_hpm_bank.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/csr_decode.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/csr_mmode_bank.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/csr_inhibit_bank.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/csr_file.vhd
+    - Insper-RISC-V/Platform/Core/src/Zicsr/trap_unit.vhd
+    - Insper-RISC-V/Platform/Core/src/Zifencei/fencei_decode.vhd
+    - Insper-RISC-V/Platform/Core/src/Zifencei/fencei_unit.vhd
+    - Insper-RISC-V/Platform/Core/src/Zimop/zimop_decode.vhd
+    - Insper-RISC-V/Platform/Core/src/Zihintntl/zihintntl_decode.vhd
+    - Insper-RISC-V/Platform/Core/src/Zihintpause/zihintpause_decode.vhd
+    - Insper-RISC-V/Platform/Core/src/trace/trace_pkg.vhd
+    - Insper-RISC-V/Platform/Core/src/trace/trace_pipe.vhd
+    - Insper-RISC-V/Platform/Core/src/trace/trace_retire.vhd
+    - Insper-RISC-V/Platform/Core/src/core/stage_if.vhd
+    - Insper-RISC-V/Platform/Core/src/core/decode_hub.vhd
+    - Insper-RISC-V/Platform/Core/src/core/stage_id.vhd
+    - Insper-RISC-V/Platform/Core/src/core/stage_ex.vhd
+    - Insper-RISC-V/Platform/Core/src/core/stage_mem.vhd
+    - Insper-RISC-V/Platform/Core/src/core/stage_wb.vhd
+    - Insper-RISC-V/Platform/Core/src/core/core.vhd
+    - Insper-RISC-V/Platform/Memory/src/cache/SoC/cache_pkg.vhd
+    - Insper-RISC-V/Platform/Memory/src/cache/SoC/dcache.vhd
+    - Insper-RISC-V/Platform/Memory/src/cache/SoC/icache.vhd
+    - Insper-RISC-V/Platform/Memory/src/cache/SoC/flash_arbiter.vhd
+    - Insper-RISC-V/Platform/Memory/src/cache/SoC/mem_region_router.vhd
+    - Insper-RISC-V/Platform/Memory/src/cache/SoC/ifetch_bridge.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/alu_ge_unsigned.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/CLINT/soc/clint_consts.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/CLINT/soc/clint.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/PLIC/soc/plic_consts.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/PLIC/soc/plic_gateway.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/PLIC/soc/plic_arbiter.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/PLIC/soc/plic.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/tristate_buffer_1bit.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/counter_overflow.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/clock_prescaler.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/timer_operation_decoder.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/timer.vhd
+    - Insper-RISC-V/Platform/Common-Components/src/synchronizer.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_pads.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_pkg.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_cell.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_group.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/display/soc/hex_to_seg7.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/display/soc/seg_display.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uart2BusTop_pkg.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/baudGen.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartRx.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTx.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTop.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/serial/uart_fifo.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/serial/uart.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/jtag/jtag_uart.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/UART/console/console.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/flash-controller/soc/flash_controller.vhd
+    - Insper-RISC-V/Platform/src/soc/soc_pkg.vhd
+    - Insper-RISC-V/Platform/src/soc/soc_tile.vhd
+    - Insper-RISC-V/Platform/src/soc/soc_memory.vhd
+    - Insper-RISC-V/Platform/src/soc/soc_interrupts.vhd
+    - Insper-RISC-V/Platform/src/soc/soc_peripherals.vhd
     - Insper-RISC-V/Platform/src/soc/soc.vhd
     - Insper-RISC-V/Platform/src/simulation/clk_gen_3way.vhd
-    - Insper-RISC-V/Memory/src/latency/SoC/latency_counter.vhd
-    - Insper-RISC-V/Memory/src/RAM/SoC/ram_pkg.vhd
-    - Insper-RISC-V/Memory/src/RAM/SoC/onchip_ram_port.vhd
-    - Insper-RISC-V/Memory/src/RAM/SoC/ram_chip.vhd
-    - Insper-RISC-V/Memory/src/RAM/SoC/ram_simulation.vhd
-    - Insper-RISC-V/Memory/src/ROM/SoC/rom_simulation.vhd
-    - Insper-RISC-V/Memory/src/cache/SoC/flash_chip.vhd
+    - Insper-RISC-V/Platform/Memory/src/latency/SoC/latency_counter.vhd
+    - Insper-RISC-V/Platform/Memory/src/RAM/SoC/ram_pkg.vhd
+    - Insper-RISC-V/Platform/Memory/src/RAM/SoC/onchip_ram_port.vhd
+    - Insper-RISC-V/Platform/Memory/src/RAM/SoC/ram_chip.vhd
+    - Insper-RISC-V/Platform/Memory/src/RAM/SoC/ram_simulation.vhd
+    - Insper-RISC-V/Platform/Memory/src/ROM/SoC/rom_simulation.vhd
+    - Insper-RISC-V/Platform/Memory/src/cache/SoC/flash_chip.vhd
     - Insper-RISC-V/Platform/src/simulation/modular_sim_top.vhd
     - tools/riscv_build/act/sim/act_modular_top.vhd
-  # The images the harness writes for each ELF: the boot memory is the first 4 KB of the code, the ROM the
-  # code region and the RAM the data region.
+  # The images the harness writes for each ELF: the boot memory is the first 4 KB of the code, the instruction
+  # memory the code region and the data memory the data region.
   parameters:
     BOOT_MEMORY_FILE: "{boot_hex_path}"
-    ROM_FILE: "{hex_path}"
-    RAM_FILE: "{ram_hex_path}"
+    INSTR_FILE: "{hex_path}"
+    DATA_FILE: "{ram_hex_path}"
 
 act:
   # The checkout of ACT4 in the ci-act4 image: its tests, its gems and its make are of one commit, which every run records.
   vendor_dir: /opt/riscv-foundation/act4/riscv-arch-test
   jobs: 0
-  # Where the data region of the ELFs starts (the RAM) and the size of the boot memory.
+  # Where the data region of the ELFs starts (the data memory) and the size of the boot memory.
   ram_base: 0x100000
   boot_memory_bytes: 0x1000

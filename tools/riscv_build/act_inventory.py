@@ -46,8 +46,8 @@ from target_gen import write_generated
 _ELF = re.compile(r"/elfs/(rv32[ei])/([^/\s]+)/([^/\s]+)\.elf")
 
 # Os modelos de memória em que o alvo é gerado: a seleção de testes não depende deles, só o Zifencei exige o externo.
-_INTERNAL = "rom=int,ram=int,icache=off,dcache=off"
-_EXTERNAL = "rom=ext,ram=ext,icache=on,dcache=on"
+_INTERNAL = "instr=int,data=int,icache=off,dcache=off"
+_EXTERNAL = "instr=ext,data=ext,icache=on,dcache=on"
 
 
 def parse_elfs(output: str) -> set[str]:

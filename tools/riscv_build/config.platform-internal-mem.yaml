@@ -19,114 +19,124 @@ quartus:
   project_dir: Insper-RISC-V/src/simulation/internal-mem/quartus
   project_name: core_fpga_test
   sof_file: output_files/core_fpga_test.sof
-  rom_mif_target: init.mif
+  instr_mif_target: init.mif
   boot_memory_mif_target: boot_memory_init.mif
   jtag_device: '@1: 5CE(BA4|FA4) (0x02B050DD)'
-  ram_mem_instance: 0
-  rom_write_method: jtag_loader
-  rom_mem_instances: []
+  data_mem_instance: 0
+  instr_write_method: jtag_loader
+  instr_mem_instances: []
   program_wait_seconds: 15
   poll_interval_seconds: 2.5
   default_timeout_s: 15
 sim:
   toplevel: rv32i3stage_core_sim_test
   vhdl_sources:
-  - Insper-RISC-V/Common-Components/src/utils_pkg.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/utils_pkg.vhd
   - Insper-RISC-V/src/simulation/internal-mem/rtl/config_pkg.vhd
   - Insper-RISC-V/src/simulation/internal-mem/rtl/internal_mem_map_pkg.vhd
   - Insper-RISC-V/Platform/src/interconnect/interconnect_pkg.vhd
   - Insper-RISC-V/Platform/src/simulation/clk_gen_3way.vhd
-  - Insper-RISC-V/Core/src/shared/pipeline_types.vhd
-  - Insper-RISC-V/Core/src/shared/byte_mask_consts.vhd
-  - Insper-RISC-V/Core/src/shared/opcode_consts.vhd
-  - Insper-RISC-V/Core/src/shared/funct3_consts.vhd
-  - Insper-RISC-V/Core/src/shared/funct7_consts.vhd
-  - Insper-RISC-V/Core/src/shared/alu_consts.vhd
-  - Insper-RISC-V/Core/src/shared/ext_imm_consts.vhd
-  - Insper-RISC-V/Core/src/shared/ext_ram_consts.vhd
-  - Insper-RISC-V/Core/src/shared/wb_sel_consts.vhd
-  - Insper-RISC-V/Core/src/shared/pc_src_consts.vhd
-  - Insper-RISC-V/Core/src/shared/mem_map_consts.vhd
-  - Insper-RISC-V/Core/src/shared/word_consts.vhd
-  - Insper-RISC-V/Core/src/shared/fwd_consts.vhd
-  - Insper-RISC-V/Core/src/Zicond/zicond_consts.vhd
-  - Insper-RISC-V/Core/src/M/muldiv_consts.vhd
-  - Insper-RISC-V/Core/src/Zicsr/trap_consts.vhd
-  - Insper-RISC-V/Core/src/Zicsr/csr_addr_consts.vhd
-  - Insper-RISC-V/Core/src/Zicsr/csr_event_consts.vhd
-  - Insper-RISC-V/Core/src/Zimop/zimop_consts.vhd
-  - Insper-RISC-V/Core/src/Zicsr/csr_value_consts.vhd
-  - Insper-RISC-V/Core/src/Zicsr/irq_consts.vhd
-  - Insper-RISC-V/Core/src/Zihintntl/zihintntl_consts.vhd
-  - Insper-RISC-V/Core/src/Zihintpause/zihintpause_consts.vhd
-  - Insper-RISC-V/Common-Components/src/adder.vhd
-  - Insper-RISC-V/Common-Components/src/generic_register.vhd
-  - Insper-RISC-V/Common-Components/src/flip_flop.vhd
-  - Insper-RISC-V/Common-Components/src/clearable_register.vhd
-  - Insper-RISC-V/Common-Components/src/mux_2x1.vhd
-  - Insper-RISC-V/Common-Components/src/mux_4x1.vhd
-  - Insper-RISC-V/Common-Components/src/mux_8x1.vhd
-  - Insper-RISC-V/Common-Components/src/mux_tree.vhd
-  - Insper-RISC-V/Common-Components/src/mux_16x1.vhd
-  - Insper-RISC-V/Common-Components/src/mux_32x1.vhd
-  - Insper-RISC-V/Common-Components/src/mux_64x1.vhd
-  - Insper-RISC-V/Common-Components/src/onehot_decoder.vhd
-  - Insper-RISC-V/Core/src/shared/reg_file.vhd
-  - Insper-RISC-V/Core/src/shared/control_unit.vhd
-  - Insper-RISC-V/Core/src/shared/bubble_mux.vhd
-  - Insper-RISC-V/Core/src/shared/forwarding_match.vhd
-  - Insper-RISC-V/Core/src/shared/forwarding_unit.vhd
-  - Insper-RISC-V/Core/src/shared/hazard_detection_unit.vhd
-  - Insper-RISC-V/Core/src/shared/pc_fetch.vhd
-  - Insper-RISC-V/Core/src/shared/reg_if_id.vhd
-  - Insper-RISC-V/Core/src/shared/reg_id_ex.vhd
-  - Insper-RISC-V/Core/src/shared/reg_ex_mem.vhd
-  - Insper-RISC-V/Core/src/shared/reg_mem_wb.vhd
-  - Insper-RISC-V/Core/src/I-E/alu.vhd
-  - Insper-RISC-V/Core/src/I-E/extender_imm.vhd
-  - Insper-RISC-V/Core/src/I-E/extender_ram.vhd
-  - Insper-RISC-V/Core/src/I-E/store_manager.vhd
-  - Insper-RISC-V/Core/src/M/m_decode.vhd
-  - Insper-RISC-V/Core/src/M/booth_multiplier_rv32.vhd
-  - Insper-RISC-V/Core/src/M/dsp_multiplier_rv32.vhd
-  - Insper-RISC-V/Core/src/M/non_restoring_divider_rv32.vhd
-  - Insper-RISC-V/Core/src/M/muldiv_fusion.vhd
-  - Insper-RISC-V/Core/src/M/multdiv.vhd
-  - Insper-RISC-V/Core/src/Zicclsm/misaligned_unit.vhd
-  - Insper-RISC-V/Core/src/Zicond/zicond_decode.vhd
-  - Insper-RISC-V/Core/src/Zicond/zicond_unit.vhd
-  - Insper-RISC-V/Common-Components/src/counter64.vhd
-  - Insper-RISC-V/Core/src/Zicntr/tick_divider.vhd
-  - Insper-RISC-V/Core/src/Zihpm/hpm_counter_bank.vhd
-  - Insper-RISC-V/Core/src/Zicsr/csr_decode.vhd
-  - Insper-RISC-V/Core/src/Zicsr/csr_file.vhd
-  - Insper-RISC-V/Core/src/Zicsr/trap_unit.vhd
-  - Insper-RISC-V/Core/src/Zifencei/fencei_unit.vhd
-  - Insper-RISC-V/Core/src/Zimop/zimop_decode.vhd
-  - Insper-RISC-V/Core/src/Zihintntl/zihintntl_decode.vhd
-  - Insper-RISC-V/Core/src/Zihintpause/zihintpause_decode.vhd
-  - Insper-RISC-V/Core/src/core/stage_if.vhd
-  - Insper-RISC-V/Core/src/core/stage_id.vhd
-  - Insper-RISC-V/Core/src/core/stage_ex.vhd
-  - Insper-RISC-V/Core/src/core/stage_mem.vhd
-  - Insper-RISC-V/Core/src/core/stage_wb.vhd
-  - Insper-RISC-V/Core/src/core/core.vhd
-  - Insper-RISC-V/Memory/src/RAM/SoC/ram_simulation.vhd
-  - Insper-RISC-V/Memory/src/ROM/SoC/rom_simulation.vhd
-  - Insper-RISC-V/Common-Components/src/synchronizer.vhd
-  - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_pads.vhd
-  - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_pkg.vhd
-  - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
-  - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_cell.vhd
-  - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio_group.vhd
-  - Insper-RISC-V/Peripherals/src/GPIO/soc/gpio.vhd
-  - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uart2BusTop_pkg.vhd
-  - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/baudGen.vhd
-  - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartRx.vhd
-  - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTx.vhd
-  - Insper-RISC-V/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTop.vhd
-  - Insper-RISC-V/Peripherals/src/UART/serial/uart_fifo.vhd
-  - Insper-RISC-V/Peripherals/src/UART/serial/uart.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/pipeline_types.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/decode_pkg.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/byte_mask_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/opcode_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/funct3_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/funct7_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/alu_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/ext_imm_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/ext_dmem_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/wb_sel_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/pc_src_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/mem_map_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/word_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/fwd_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicond/zicond_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/M/muldiv_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/trap_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/csr_addr_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/csr_event_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zimop/zimop_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/csr_value_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/irq_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zihintntl/zihintntl_consts.vhd
+  - Insper-RISC-V/Platform/Core/src/Zihintpause/zihintpause_consts.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/adder.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/generic_register.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/flip_flop.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/clearable_register.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/mux_2x1.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/mux_4x1.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/mux_8x1.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/mux_tree.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/mux_16x1.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/mux_32x1.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/mux_64x1.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/onehot_decoder.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/reg_file.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/control_unit.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/bubble_mux.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/forwarding_match.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/forwarding_unit.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/hazard_detection_unit.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/pc_fetch.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/reg_if_id.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/reg_id_ex.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/reg_ex_mem.vhd
+  - Insper-RISC-V/Platform/Core/src/shared/reg_mem_wb.vhd
+  - Insper-RISC-V/Platform/Core/src/I-E/alu.vhd
+  - Insper-RISC-V/Platform/Core/src/I-E/extender_imm.vhd
+  - Insper-RISC-V/Platform/Core/src/I-E/extender_dmem.vhd
+  - Insper-RISC-V/Platform/Core/src/I-E/store_manager.vhd
+  - Insper-RISC-V/Platform/Core/src/M/m_decode.vhd
+  - Insper-RISC-V/Platform/Core/src/M/booth_multiplier_rv32.vhd
+  - Insper-RISC-V/Platform/Core/src/M/dsp_multiplier_rv32.vhd
+  - Insper-RISC-V/Platform/Core/src/M/non_restoring_divider_rv32.vhd
+  - Insper-RISC-V/Platform/Core/src/M/muldiv_fusion.vhd
+  - Insper-RISC-V/Platform/Core/src/M/multdiv.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicclsm/misaligned_unit.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicond/zicond_decode.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicond/zicond_unit.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/counter64.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicntr/tick_divider.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicntr/csr_counter_bank.vhd
+  - Insper-RISC-V/Platform/Core/src/Zihpm/hpm_counter_bank.vhd
+  - Insper-RISC-V/Platform/Core/src/Zihpm/csr_hpm_bank.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/csr_decode.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/csr_mmode_bank.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/csr_inhibit_bank.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/csr_file.vhd
+  - Insper-RISC-V/Platform/Core/src/Zicsr/trap_unit.vhd
+  - Insper-RISC-V/Platform/Core/src/Zifencei/fencei_decode.vhd
+  - Insper-RISC-V/Platform/Core/src/Zifencei/fencei_unit.vhd
+  - Insper-RISC-V/Platform/Core/src/Zimop/zimop_decode.vhd
+  - Insper-RISC-V/Platform/Core/src/Zihintntl/zihintntl_decode.vhd
+  - Insper-RISC-V/Platform/Core/src/Zihintpause/zihintpause_decode.vhd
+  - Insper-RISC-V/Platform/Core/src/trace/trace_pkg.vhd
+  - Insper-RISC-V/Platform/Core/src/trace/trace_pipe.vhd
+  - Insper-RISC-V/Platform/Core/src/trace/trace_retire.vhd
+  - Insper-RISC-V/Platform/Core/src/core/stage_if.vhd
+  - Insper-RISC-V/Platform/Core/src/core/decode_hub.vhd
+  - Insper-RISC-V/Platform/Core/src/core/stage_id.vhd
+  - Insper-RISC-V/Platform/Core/src/core/stage_ex.vhd
+  - Insper-RISC-V/Platform/Core/src/core/stage_mem.vhd
+  - Insper-RISC-V/Platform/Core/src/core/stage_wb.vhd
+  - Insper-RISC-V/Platform/Core/src/core/core.vhd
+  - Insper-RISC-V/Platform/Memory/src/RAM/SoC/ram_simulation.vhd
+  - Insper-RISC-V/Platform/Memory/src/ROM/SoC/rom_simulation.vhd
+  - Insper-RISC-V/Platform/Common-Components/src/synchronizer.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_pads.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_pkg.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_cell.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_group.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uart2BusTop_pkg.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/baudGen.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartRx.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTx.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTop.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/UART/serial/uart_fifo.vhd
+  - Insper-RISC-V/Platform/Peripherals/src/UART/serial/uart.vhd
   - Insper-RISC-V/src/simulation/internal-mem/rtl/rv32i3stage_core_sim_test.vhd
   test_module: testbench.test_c_program
   python_path:
@@ -138,28 +148,28 @@ sim:
   ghdl_std: 08
   parameters:
     BOOT_MEMORY_FILE: '{boot_memory_hex_path}'
-    ROM_FILE: '{hex_path}'
+    INSTR_FILE: '{hex_path}'
     boot_memory_addr_width: '10'
-    rom_addr_width: '13'
-    ram_addr_width: '16'
-    ROM_EXTERNAL: false
-    RAM_EXTERNAL: false
-    HAS_ICACHE: false
-    HAS_DCACHE: false
+    instr_addr_width: '13'
+    data_addr_width: '16'
+    INSTR_EXTERNAL: false
+    DATA_EXTERNAL: false
+    MEM_L1I: false
+    MEM_L1D: false
     ICACHE_SIZE_BITS: '256'
     DCACHE_SIZE_BITS: '256'
-  config_pkg: "-- ============================================================================\n-- Pacote de configura\xE7\xE3o da plataforma (constantes de elabora\xE7\xE3o)\n--\n-- Gerado por `riscv-tools` a partir de platform.yaml.\n-- N\xE3o edite \xE0 m\xE3o: mude o YAML da plataforma e gere de novo.\n--\n-- A unidade tem o nome do pacote padr\xE3o do Common-Components e as mesmas\n-- constantes e tipos, ent\xE3o esta vers\xE3o ocupa o lugar dele na lista de fontes.\n-- ============================================================================\n\nlibrary ieee;\nuse ieee.std_logic_1164.all;\nuse ieee.numeric_std.all;\nuse work.utils_pkg.all;\n\npackage config_pkg is\n\n    -- Configura\xE7\xE3o base do processador\n\n    -- Base de 64 bits (RV64) quando verdadeiro, de 32 bits (RV32) quando falso.\n    constant IS_64     : boolean := false;\n    -- Base E (16 registradores) quando verdadeiro, base I (32) quando falso.\n    constant IS_E : boolean := false;\n    -- Largura do endere\xE7\
-    o f\xEDsico em bits, de 16 a XLEN (o n\xFAcleo n\xE3o tem MMU, ent\xE3o o endere\xE7o efetivo nunca passa de XLEN bits).\n    constant ADDR_BITS : natural := 32;\n\n    -- Constantes auxiliares derivadas da configura\xE7\xE3o base\n\n    -- Largura em bits da palavra de dados, do PC l\xF3gico e dos registradores.\n    constant XLEN     : natural := pick(IS_64, 64, 32);\n    -- Largura em bits do \xEDndice de registrador: 4 na base E e 5 na base I.\n    constant REG_BITS : natural := pick(IS_E, 4, 5);\n    -- N\xFAmero de registradores de uso geral, 2 elevado a REG_BITS.\n    constant NUM_REGS : natural := 2 ** REG_BITS;\n\n    -- Defini\xE7\xF5es de tipos derivados da configura\xE7\xE3o base\n\n    -- Palavra de dados de XLEN bits.\n    subtype word_st is std_logic_vector((XLEN - 1) downto 0);\n\n    -- \xCDndice de registrador de uso geral de REG_BITS bits.\n    subtype reg_st is std_logic_vector((REG_BITS - 1) downto 0);\n\n    -- Endere\xE7o f\xEDsico de ADDR_BITS bits.\n    subtype\
-    \ addr_st is std_logic_vector((ADDR_BITS - 1) downto 0);\n\n    -- Endere\xE7o de mapa em bytes, com um bit a mais para representar o fim exclusivo 2**ADDR_BITS.\n    subtype map_addr_st is unsigned(ADDR_BITS downto 0);\n\n    -- Ajuste do sistema de mem\xF3ria\n\n    -- Existe cache de instru\xE7\xF5es; exige FLASH_ON_BUS.\n    constant HAS_ICACHE   : boolean := false;\n    -- A FLASH \xE9 alcan\xE7ada pelo barramento (verdadeiro) ou pela porta direta do n\xFAcleo (falso).\n    constant FLASH_ON_BUS : boolean := false;\n    -- A RAM \xE9 alcan\xE7ada pelo barramento (verdadeiro) ou pela porta direta do n\xFAcleo (falso).\n    constant RAM_ON_BUS   : boolean := false;\n    -- Existe cache de dados; exige RAM_ON_BUS.\n    constant HAS_DCACHE   : boolean := false;\n\n    -- Extens\xF5es de mem\xF3ria\n\n    -- Acesso desalinhado \xE0 mem\xF3ria principal atendido em hardware (Zicclsm).\n    constant HAS_ZICCLSM  : boolean := true;\n    -- Extens\xE3o Zifencei (fence.i) presente.\n    constant\
-    \ HAS_ZIFENCEI : boolean := false;\n\n    -- Extens\xF5es do conjunto de instru\xE7\xF5es I\n\n    -- Extens\xE3o Zimop (mop.r.n e mop.rr.n) presente.\n    constant HAS_ZIMOP         : boolean := true;\n    -- Extens\xE3o Zicond (czero.eqz e czero.nez) presente.\n    constant HAS_ZICOND        : boolean := true;\n\n    -- Extens\xF5es MISA\n\n    -- Extens\xE3o Zmmul (s\xF3 multiplica\xE7\xE3o) presente.\n    constant HAS_ZMMUL         : boolean := false;\n    -- Extens\xE3o M (multiplica\xE7\xE3o e divis\xE3o) presente; se true, Zmmul \xE9 ignorada.\n    constant HAS_M             : boolean := true;\n\n    -- Extens\xF5es de controle e status\n\n    -- Extens\xE3o Zicsr e tratamento de exce\xE7\xF5es do modo m\xE1quina presentes.\n    constant HAS_ZICSR         : boolean := true;\n    -- Interrup\xE7\xF5es de m\xE1quina presentes (mip e mie); exige HAS_ZICSR.\n    constant HAS_INTERRUPTS    : boolean := false;\n    -- Falhas de acesso (causas 1, 5 e 7) geradas fora do mapa v\xE1lido;\
-    \ exige HAS_ZICSR.\n    constant HAS_ACCESS_FAULTS : boolean := false;\n    -- Extens\xE3o Zicntr (mcycle, minstret, time) presente; exige HAS_ZICSR.\n    constant HAS_ZICNTR        : boolean := true;\n    -- Extens\xE3o Zihpm (contadores de eventos) presente; exige HAS_ZICSR.\n    constant HAS_ZIHPM         : boolean := true;\n    -- Extens\xE3o Sscofpmf (estouro de contador de eventos) presente; exige HAS_ZIHPM e HAS_INTERRUPTS.\n    constant HAS_SSCOFPMF      : boolean := false;\n\n    -- Extens\xF5es Hint\n\n    -- Extens\xE3o Zihintntl (dicas ntl.*) presente.\n    constant HAS_ZIHINTNTL     : boolean := false;\n    -- Extens\xE3o Zihintpause (dica pause) presente.\n    constant HAS_ZIHINTPAUSE   : boolean := false;\n\n    -- Constantes derivadas de depend\xEAncias entre extens\xF5es\n\n    -- Multiplica\xE7\xE3o presente, por M ou por Zmmul.\n    constant HAS_MULTIPLICATION : boolean := HAS_M or HAS_ZMMUL;\n    -- Algum contador de hardware presente, Zicntr ou Zihpm.\n    constant\
-    \ HAS_ANY_COUNTER    : boolean := HAS_ZICNTR or HAS_ZIHPM;\n    -- Interrup\xE7\xE3o de estouro de contador (Sscofpmf) ativa, o que exige Zihpm e interrup\xE7\xF5es.\n    constant HAS_SSCOF          : boolean := HAS_SSCOFPMF and HAS_ZIHPM and HAS_INTERRUPTS;\n\n    -- Configura\xE7\xF5es das mem\xF3rias principais (BOOT, $I, FLASH, $D e RAM).\n\n    -- Configura\xE7\xF5es da BOOT_MEMORY (mem\xF3ria de inicializa\xE7\xE3o).\n\n    -- Expoente do tamanho da BOOT_MEMORY, que ocupa os endere\xE7os [0, 2**BOOT_MEMORY_BITS).\n    constant BOOT_MEMORY_BITS  : natural    := 12;\n    -- Base da BOOT_MEMORY em bytes, sempre o endere\xE7o 0.\n    constant BOOT_MEMORY_BASE  : map_addr_st := to_unsigned(0, ADDR_BITS + 1);\n    -- Fim exclusivo da BOOT_MEMORY em bytes, 2**BOOT_MEMORY_BITS.\n    constant BOOT_MEMORY_END   : map_addr_st := shift_left(to_unsigned(1, ADDR_BITS + 1), BOOT_MEMORY_BITS);\n\n    -- Configura\xE7\xF5es da FLASH (mem\xF3ria de instru\xE7\xF5es)\n\n    -- Largura em bits da\
-    \ janela de endere\xE7os da cache de instru\xE7\xF5es, se cache estiver habilitada (12 = 4 KiB).\n    constant I_CACHE_WINDOW_BITS : natural    := 26;\n    -- Base da FLASH em bytes, logo depois da BOOT_MEMORY.\n    constant FLASH_BASE          : map_addr_st := resize(unsigned'(x\"00001000\"), ADDR_BITS + 1);\n    -- Fim exclusivo da FLASH em bytes.\n    constant FLASH_END           : map_addr_st := resize(unsigned'(x\"00008000\"), ADDR_BITS + 1);\n\n    -- Configura\xE7\xF5es da RAM (mem\xF3ria de dados)\n\n    -- Largura em bits da janela de endere\xE7os da cache de dados, se cache estiver habilitada (12 = 4 KiB).\n    constant D_CACHE_WINDOW_BITS : natural    := 26;\n    -- Base da RAM em bytes.\n    constant RAM_BASE            : map_addr_st := resize(unsigned'(x\"00008000\"), ADDR_BITS + 1);\n    -- Fim exclusivo da RAM em bytes.\n    constant RAM_END             : map_addr_st := resize(unsigned'(x\"00030000\"), ADDR_BITS + 1);\n\n    -- Devolve o nome da ISA configurada, como rv32im_zicclsm,\
-    \ na ordem can\xF4nica das extens\xF5es.\n    function isa_string return string;\n\n    -- Confere as depend\xEAncias entre as constantes e falha na elabora\xE7\xE3o quando a configura\xE7\xE3o \xE9\n    -- inv\xE1lida; devolve sempre verdadeiro.\n\n    function check_isa return boolean;\n\nend package config_pkg;\n\npackage body config_pkg is\n\n    function isa_string return string is\n\n        -- Texto acumulado, com folga para todas as extens\xF5es.\n        variable text  : string(1 to 128) := (others => ' ');\n        -- N\xFAmero de caracteres j\xE1 escritos em text.\n        variable count : natural          := 0;\n\n        -- Acrescenta o trecho s ao final do texto.\n\n        procedure add (\n            s : in string\n        ) is\n        begin\n\n            for i in s'range loop\n\n                count       := count + 1;\n                text(count) := s(i);\n\n            end loop;\n\n        end procedure add;\n\n        -- Acrescenta o trecho s quando a condi\xE7\
-    \xE3o cond \xE9 verdadeira.\n\n        procedure add_if (\n            cond : in boolean;\n            s    : in string\n        ) is\n        begin\n\n            if cond then\n                add(s);\n            end if;\n\n        end procedure add_if;\n\n    begin\n\n        add_if(IS_64, \"rv64\");\n        add_if(not IS_64, \"rv32\");\n        add_if(IS_E, \"e\");\n        add_if(not IS_E, \"i\");\n        add_if(HAS_M, \"m\");\n        add_if(HAS_ZICCLSM, \"_zicclsm\");\n        add_if(HAS_ZICNTR, \"_zicntr\");\n        add_if(HAS_ZICOND, \"_zicond\");\n        add_if(HAS_ZICSR, \"_zicsr\");\n        add_if(HAS_ZIFENCEI, \"_zifencei\");\n        add_if(HAS_ZIHINTNTL, \"_zihintntl\");\n        add_if(HAS_ZIHINTPAUSE, \"_zihintpause\");\n        add_if(HAS_ZIHPM, \"_zihpm\");\n        add_if(HAS_ZIMOP, \"_zimop\");\n        add_if(HAS_ZMMUL and not HAS_M, \"_zmmul\");\n        add_if(HAS_SSCOFPMF, \"_sscofpmf\");\n        return text(1 to count);\n\n    end function isa_string;\n\
-    \n    function check_isa return boolean is\n\n        -- Um, na largura de map_addr_st, base das pot\xEAncias de dois do mapa.\n        constant ONE       : map_addr_st := to_unsigned(1, ADDR_BITS + 1);\n        -- Fim do espa\xE7o de endere\xE7os f\xEDsico em bytes, 2**ADDR_BITS.\n        constant SPACE_END : map_addr_st := shift_left(ONE, ADDR_BITS);\n\n    begin\n\n        assert not (HAS_ZICNTR or HAS_ZIHPM) or HAS_ZICSR\n            report \"Zicntr e Zihpm exigem Zicsr\"\n            severity failure;\n        assert not HAS_INTERRUPTS or HAS_ZICSR\n            report \"Interrupcoes exigem Zicsr\"\n            severity failure;\n        assert not HAS_SSCOFPMF or (HAS_ZIHPM and HAS_INTERRUPTS)\n            report \"Sscofpmf exige Zihpm e interrupcoes\"\n            severity failure;\n        assert not HAS_ACCESS_FAULTS or HAS_ZICSR\n            report \"Falhas de acesso exigem Zicsr\"\n            severity failure;\n        assert ADDR_BITS >= 16 and ADDR_BITS <= 64\n         \
-    \   report \"ADDR_BITS fora de 16..64\"\n            severity failure;\n        assert ADDR_BITS <= XLEN\n            report \"ADDR_BITS maior que XLEN\"\n            severity failure;\n        assert BOOT_MEMORY_BITS < ADDR_BITS\n            report \"BOOT_MEMORY_BITS deve ser menor que ADDR_BITS\"\n            severity failure;\n        assert BOOT_MEMORY_BASE = 0\n            report \"A BOOT_MEMORY deve comecar no endereco 0\"\n            severity failure;\n        assert BOOT_MEMORY_END <= FLASH_BASE\n            report \"A memoria de instru\xE7\xF5es deve comecar depois da BOOT_MEMORY\"\n            severity failure;\n        assert FLASH_BASE < FLASH_END\n            report \"A FLASH deve ter tamanho positivo\"\n            severity failure;\n        assert FLASH_END <= RAM_BASE\n            report \"A memoria de instru\xE7\xF5es deve terminar antes da RAM\"\n            severity failure;\n        assert RAM_BASE < RAM_END\n            report \"A RAM deve ter tamanho positivo\"\
-    \n            severity failure;\n        assert RAM_END <= SPACE_END\n            report \"A RAM deve caber no espa\xE7o de endere\xE7os fisico\"\n            severity failure;\n        assert not HAS_ICACHE or FLASH_ON_BUS\n            report \"Cache de instru\xE7\xF5es exige FLASH_ON_BUS\"\n            severity failure;\n        assert not HAS_DCACHE or RAM_ON_BUS\n            report \"Cache de dados exige RAM_ON_BUS\"\n            severity failure;\n        return true;\n\n    end function check_isa;\n\nend package body config_pkg;\n"
+  config_pkg: "-- ============================================================================\n-- Pacote de configura\xE7\xE3o da plataforma (constantes de elabora\xE7\xE3o)\n--\n-- Gerado por `riscv-tools` a partir de platform.yaml.\n-- N\xE3o edite \xE0 m\xE3o: mude o YAML da plataforma e gere de novo.\n--\n-- A unidade tem o nome do pacote padr\xE3o do Common-Components e as mesmas\n-- constantes e tipos, ent\xE3o esta vers\xE3o ocupa o lugar dele na lista de fontes.\n-- ============================================================================\n\nlibrary ieee;\nuse ieee.std_logic_1164.all;\nuse ieee.numeric_std.all;\nuse work.utils_pkg.all;\n\npackage config_pkg is\n\n    -- Configura\xE7\xE3o base do processador\n\n    -- Base de 64 bits (RV64) quando verdadeiro, de 32 bits (RV32) quando falso.\n    constant RV64     : boolean := false;\n    -- Base E (16 registradores) quando verdadeiro, base I (32) quando falso.\n    constant RVE : boolean := false;\n    -- Largura do endere\xE7\
+    o f\xEDsico em bits, at\xE9 XLEN, que \xE9 o valor sem address_bits na plataforma. Basta o mapa caber.\n    constant ADDR_BITS : natural := 32;\n\n    -- Constantes auxiliares derivadas da configura\xE7\xE3o base\n\n    -- Largura em bits da palavra de dados, do PC l\xF3gico e dos registradores.\n    constant XLEN     : natural := pick(RV64, 64, 32);\n    -- Largura em bits do \xEDndice de registrador: 4 na base E e 5 na base I.\n    constant REG_BITS : natural := pick(RVE, 4, 5);\n    -- N\xFAmero de registradores de uso geral, 2 elevado a REG_BITS.\n    constant NUM_REGS : natural := 2 ** REG_BITS;\n\n    -- Defini\xE7\xF5es de tipos derivados da configura\xE7\xE3o base\n\n    -- Palavra de dados de XLEN bits.\n    subtype word_st is std_logic_vector((XLEN - 1) downto 0);\n\n    -- \xCDndice de registrador de uso geral de REG_BITS bits.\n    subtype reg_st is std_logic_vector((REG_BITS - 1) downto 0);\n\n    -- Endere\xE7o f\xEDsico de ADDR_BITS bits.\n    subtype addr_st is std_logic_vector((ADDR_BITS\
+    \ - 1) downto 0);\n\n    -- Endere\xE7o de mapa em bytes, com um bit a mais para representar o fim exclusivo 2**ADDR_BITS.\n    subtype map_addr_st is unsigned(ADDR_BITS downto 0);\n\n    -- Ajuste do sistema de mem\xF3ria\n\n    -- Existe cache de instru\xE7\xF5es; exige INSTR_ON_BUS.\n    constant MEM_L1I   : boolean := false;\n    -- A mem\xF3ria de instru\xE7\xF5es \xE9 alcan\xE7ada pelo barramento (verdadeiro) ou pela porta direta do n\xFAcleo (falso).\n    constant INSTR_ON_BUS : boolean := false;\n    -- A mem\xF3ria de dados \xE9 alcan\xE7ada pelo barramento (verdadeiro) ou pela porta direta do n\xFAcleo (falso).\n    constant DATA_ON_BUS   : boolean := false;\n    -- Existe cache de dados; exige DATA_ON_BUS.\n    constant MEM_L1D   : boolean := false;\n\n    -- Extens\xF5es de mem\xF3ria\n\n    -- Acesso desalinhado \xE0 mem\xF3ria principal atendido em hardware (Zicclsm).\n    constant ISA_ZICCLSM  : boolean := true;\n    -- Extens\xE3o Zifencei (fence.i) presente.\n    constant\
+    \ ISA_ZIFENCEI : boolean := false;\n\n    -- Extens\xF5es do conjunto de instru\xE7\xF5es I\n\n    -- Extens\xE3o Zimop (mop.r.n e mop.rr.n) presente.\n    constant ISA_ZIMOP         : boolean := true;\n    -- Extens\xE3o Zicond (czero.eqz e czero.nez) presente.\n    constant ISA_ZICOND        : boolean := true;\n\n    -- Extens\xF5es MISA\n\n    -- Extens\xE3o Zmmul (s\xF3 multiplica\xE7\xE3o) presente.\n    constant ISA_ZMMUL         : boolean := true;\n    -- Extens\xE3o M (multiplica\xE7\xE3o e divis\xE3o) presente; se true, Zmmul \xE9 ignorada.\n    constant ISA_M             : boolean := true;\n\n    -- Extens\xF5es de controle e status\n\n    -- Extens\xE3o Zicsr e tratamento de exce\xE7\xF5es do modo m\xE1quina presentes.\n    constant ISA_ZICSR          : boolean := true;\n    -- Interrup\xE7\xF5es de m\xE1quina presentes (mip e mie); exige ISA_ZICSR.\n    constant PRIV_M_INTERRUPTS  : boolean := false;\n    -- Falhas de acesso (causas 1, 5 e 7) geradas fora do mapa v\xE1lido;\
+    \ exige ISA_ZICSR.\n    constant PRIV_ACCESS_FAULTS : boolean := false;\n    -- Extens\xE3o Zicntr (mcycle, minstret, time) presente; exige ISA_ZICSR.\n    constant ISA_ZICNTR         : boolean := true;\n    -- Extens\xE3o Zihpm (contadores de eventos) presente; exige ISA_ZICSR.\n    constant ISA_ZIHPM          : boolean := true;\n    -- Extens\xE3o Sscofpmf (estouro de contador de eventos) presente; exige ISA_ZIHPM e PRIV_M_INTERRUPTS.\n    constant ISA_SSCOFPMF       : boolean := false;\n\n    -- Extens\xF5es Hint\n\n    -- Extens\xE3o Zihintntl (dicas ntl.*) presente.\n    constant ISA_ZIHINTNTL     : boolean := false;\n    -- Extens\xE3o Zihintpause (dica pause) presente.\n    constant ISA_ZIHINTPAUSE   : boolean := false;\n\n    -- Constantes derivadas de depend\xEAncias entre extens\xF5es\n\n    -- Algum contador de hardware presente, Zicntr ou Zihpm.\n    constant CAP_COUNTERS    : boolean := ISA_ZICNTR or ISA_ZIHPM;\n\n    -- Configura\xE7\xF5es das mem\xF3rias principais (BOOT,\
+    \ $I, mem\xF3ria de instru\xE7\xF5es, $D e mem\xF3ria de dados).\n\n    -- Configura\xE7\xF5es da BOOT_MEMORY (mem\xF3ria de inicializa\xE7\xE3o).\n\n    -- Expoente do tamanho da BOOT_MEMORY, que ocupa os endere\xE7os [0, 2**BOOT_MEMORY_BITS).\n    constant BOOT_MEMORY_BITS  : natural    := 12;\n    -- Base da BOOT_MEMORY em bytes, sempre o endere\xE7o 0.\n    constant BOOT_MEMORY_BASE  : map_addr_st := to_unsigned(0, ADDR_BITS + 1);\n    -- Fim exclusivo da BOOT_MEMORY em bytes, 2**BOOT_MEMORY_BITS.\n    constant BOOT_MEMORY_END   : map_addr_st := shift_left(to_unsigned(1, ADDR_BITS + 1), BOOT_MEMORY_BITS);\n\n    -- Configura\xE7\xF5es da mem\xF3ria de instru\xE7\xF5es\n\n    -- Largura em bits da janela de endere\xE7os da cache de instru\xE7\xF5es, se cache estiver habilitada (12 = 4 KiB).\n    constant I_CACHE_WINDOW_BITS : natural    := 26;\n    -- Base da mem\xF3ria de instru\xE7\xF5es em bytes, logo depois da BOOT_MEMORY.\n    constant INSTR_BASE          : map_addr_st := resize(unsigned'(x\"\
+    00001000\"), ADDR_BITS + 1);\n    -- Fim exclusivo da mem\xF3ria de instru\xE7\xF5es em bytes.\n    constant INSTR_END           : map_addr_st := resize(unsigned'(x\"00008000\"), ADDR_BITS + 1);\n\n    -- Configura\xE7\xF5es da mem\xF3ria de dados\n\n    -- Largura em bits da janela de endere\xE7os da cache de dados, se cache estiver habilitada (12 = 4 KiB).\n    constant D_CACHE_WINDOW_BITS : natural    := 26;\n    -- Base da mem\xF3ria de dados em bytes.\n    constant DATA_BASE            : map_addr_st := resize(unsigned'(x\"00008000\"), ADDR_BITS + 1);\n    -- Fim exclusivo da mem\xF3ria de dados em bytes.\n    constant DATA_END             : map_addr_st := resize(unsigned'(x\"00030000\"), ADDR_BITS + 1);\n\n    -- Devolve o nome da ISA configurada, como rv32im_zicclsm, na ordem can\xF4nica das extens\xF5es.\n    function isa_string return string;\n\n    -- Confere as depend\xEAncias entre as constantes e falha na elabora\xE7\xE3o quando a configura\xE7\xE3o \xE9\n    -- inv\xE1lida;\
+    \ devolve sempre verdadeiro.\n\n    function check_isa return boolean;\n\nend package config_pkg;\n\npackage body config_pkg is\n\n    function isa_string return string is\n\n        -- Texto acumulado, com folga para todas as extens\xF5es.\n        variable text  : string(1 to 128) := (others => ' ');\n        -- N\xFAmero de caracteres j\xE1 escritos em text.\n        variable count : natural          := 0;\n\n        -- Acrescenta o trecho s ao final do texto.\n\n        procedure add (\n            s : in string\n        ) is\n        begin\n\n            for i in s'range loop\n\n                count       := count + 1;\n                text(count) := s(i);\n\n            end loop;\n\n        end procedure add;\n\n        -- Acrescenta o trecho s quando a condi\xE7\xE3o cond \xE9 verdadeira.\n\n        procedure add_if (\n            cond : in boolean;\n            s    : in string\n        ) is\n        begin\n\n            if cond then\n                add(s);\n            end\
+    \ if;\n\n        end procedure add_if;\n\n    begin\n\n        add_if(RV64, \"rv64\");\n        add_if(not RV64, \"rv32\");\n        add_if(RVE, \"e\");\n        add_if(not RVE, \"i\");\n        add_if(ISA_M, \"m\");\n        add_if(ISA_ZICCLSM, \"_zicclsm\");\n        add_if(ISA_ZICNTR, \"_zicntr\");\n        add_if(ISA_ZICOND, \"_zicond\");\n        add_if(ISA_ZICSR, \"_zicsr\");\n        add_if(ISA_ZIFENCEI, \"_zifencei\");\n        add_if(ISA_ZIHINTNTL, \"_zihintntl\");\n        add_if(ISA_ZIHINTPAUSE, \"_zihintpause\");\n        add_if(ISA_ZIHPM, \"_zihpm\");\n        add_if(ISA_ZIMOP, \"_zimop\");\n        add_if(ISA_ZMMUL and not ISA_M, \"_zmmul\");\n        add_if(ISA_SSCOFPMF, \"_sscofpmf\");\n        return text(1 to count);\n\n    end function isa_string;\n\n    function check_isa return boolean is\n\n        -- Um, na largura de map_addr_st, base das pot\xEAncias de dois do mapa.\n        constant ONE       : map_addr_st := to_unsigned(1, ADDR_BITS + 1);\n        -- Fim do\
+    \ espa\xE7o de endere\xE7os f\xEDsico em bytes, 2**ADDR_BITS.\n        constant SPACE_END : map_addr_st := shift_left(ONE, ADDR_BITS);\n\n    begin\n\n        assert not (ISA_ZICNTR or ISA_ZIHPM) or ISA_ZICSR\n            report \"Zicntr e Zihpm exigem Zicsr\"\n            severity failure;\n        assert not PRIV_M_INTERRUPTS or ISA_ZICSR\n            report \"Interrupcoes exigem Zicsr\"\n            severity failure;\n        assert not ISA_SSCOFPMF or (ISA_ZIHPM and PRIV_M_INTERRUPTS)\n            report \"Sscofpmf exige Zihpm e interrupcoes\"\n            severity failure;\n        assert not PRIV_ACCESS_FAULTS or ISA_ZICSR\n            report \"Falhas de acesso exigem Zicsr\"\n            severity failure;\n        assert ADDR_BITS <= XLEN\n            report \"ADDR_BITS maior que XLEN\"\n            severity failure;\n        assert BOOT_MEMORY_BITS < ADDR_BITS\n            report \"BOOT_MEMORY_BITS deve ser menor que ADDR_BITS\"\n            severity failure;\n        assert\
+    \ BOOT_MEMORY_BASE = 0\n            report \"A BOOT_MEMORY deve comecar no endereco 0\"\n            severity failure;\n        assert BOOT_MEMORY_END <= INSTR_BASE\n            report \"A memoria de instru\xE7\xF5es deve comecar depois da BOOT_MEMORY\"\n            severity failure;\n        assert INSTR_BASE < INSTR_END\n            report \"A mem\xF3ria de instru\xE7\xF5es deve ter tamanho positivo\"\n            severity failure;\n        assert INSTR_END <= DATA_BASE\n            report \"A memoria de instru\xE7\xF5es deve terminar antes da mem\xF3ria de dados\"\n            severity failure;\n        assert DATA_BASE < DATA_END\n            report \"A mem\xF3ria de dados deve ter tamanho positivo\"\n            severity failure;\n        assert DATA_END <= SPACE_END\n            report \"A mem\xF3ria de dados deve caber no espa\xE7o de endere\xE7os fisico\"\n            severity failure;\n        assert not MEM_L1I or INSTR_ON_BUS\n            report \"Cache de instru\xE7\xF5es\
+    \ exige INSTR_ON_BUS\"\n            severity failure;\n        assert not MEM_L1D or DATA_ON_BUS\n            report \"Cache de dados exige DATA_ON_BUS\"\n            severity failure;\n        return true;\n\n    end function check_isa;\n\nend package body config_pkg;\n"
 emulator:
   sources:
   - Insper-RISC-V/src/simulation/internal-mem/runtime/spike_exit.S
@@ -168,9 +178,9 @@ emulator:
 memory:
   boot_memory_base: 0
   boot_memory_words: 1024
-  rom_base: 4096
-  rom_words: 7168
-  ram_base: 32768
-  ram_words: 40960
+  instr_base: 4096
+  instr_words: 7168
+  data_base: 32768
+  data_words: 40960
   tohost_addr: 196584
   fromhost_addr: 196592

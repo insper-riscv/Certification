@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 # As extensões que o platform.yaml liga como `extras` e que o gerador sabe acender: cada uma acende o genérico
-# `HAS_<NOME>` do topo e entra, nesta ordem, depois das extensões da matriz. Zihintntl e Zihintpause nunca fazem
+# `ISA_<NOME>` do topo e entra, nesta ordem, depois das extensões da matriz. Zihintntl e Zihintpause nunca fazem
 # parte da matriz do Core. Zimop e Zicond fazem a partir da onda 2 (a matriz do Core as traz); antes dela eram
 # extras. Como o conjunto de extensões de um perfil é só um conjunto, a lista vale para as duas versões da matriz.
 EXTRAS = ("Zimop", "Zicond", "Zihintntl", "Zihintpause")
@@ -25,14 +25,14 @@ ACT4_DIR = Path(os.environ.get("ACT4_DIR", "/opt/riscv-foundation/act4/riscv-arc
 MINIMAL = "tools/riscv_build/minimal_profiles.yaml"
 
 # A especificação dos perfis é a do Core, que vem no submódulo Insper-RISC-V.
-SPEC = "Insper-RISC-V/Core/profiles/matrix.yaml"
+SPEC = "Insper-RISC-V/Platform/Core/profiles/matrix.yaml"
 
 
 def variants(root: Path) -> list[tuple[str, set[str]]]:
     """Lista os perfis do núcleo, cada um com o seu conjunto de extensões.
 
     Um perfil sem Zicclsm não o declara, deixa MISALIGNED_LDST desligado e roda o núcleo com
-    has_zicclsm falso. O Zicntr implica o Zicsr: o hardware liga os dois, e a string da ISA e as
+    isa_zicclsm falso. O Zicntr implica o Zicsr: o hardware liga os dois, e a string da ISA e as
     listas de testes citam os dois.
     """
     listing = subprocess.run(
@@ -150,26 +150,26 @@ def extension_list(ext: set[str], name: str = "rv32i") -> list[str]:
 
 
 def hardware_flags(ext: set[str], name: str = "rv32i") -> dict[str, str]:
-    """Dá os genéricos HAS_* que ligam, no topo de simulação, o que o perfil implementa."""
+    """Dá as chaves ISA_* que ligam, no topo de simulação, o que o perfil implementa."""
     flags = {
-        "HAS_E": is_e(name),
-        "HAS_ZICSR": has_csr(ext),
-        "HAS_ZICCLSM": "Zicclsm" in ext,
-        "HAS_ZICNTR": "Zicntr" in ext,
-        "HAS_ZIHPM": "Zihpm" in ext,
-        "HAS_M": "M" in ext,
-        "HAS_ZMMUL": "Zmmul" in ext,
+        "RVE": is_e(name),
+        "ISA_ZICSR": has_csr(ext),
+        "ISA_ZICCLSM": "Zicclsm" in ext,
+        "ISA_ZICNTR": "Zicntr" in ext,
+        "ISA_ZIHPM": "Zihpm" in ext,
+        "ISA_M": "M" in ext,
+        "ISA_ZMMUL": "Zmmul" in ext,
     }
     if "Zifencei" in ext:
-        flags["HAS_ZIFENCEI"] = True
+        flags["ISA_ZIFENCEI"] = True
     for extra in EXTRAS:
         if extra in ext:
-            flags[f"HAS_{extra.upper()}"] = True
+            flags[f"ISA_{extra.upper()}"] = True
     return {name: str(value).lower() for name, value in flags.items()}
 
 
 def parameter_lines(ext: set[str], name: str = "rv32i") -> str:
-    """Escreve os genéricos HAS_* do perfil como linhas de `sim.parameters` de um config."""
+    """Escreve as chaves ISA_* do perfil como linhas de `sim.parameters` de um config."""
     return "".join(f'    {key}: "{value}"\n' for key, value in hardware_flags(ext, name).items())
 
 
@@ -201,8 +201,8 @@ def write_modular_config(root: Path) -> None:
     sources = [*_modular_sources(root), "tools/riscv_build/act/sim/act_modular_top.vhd"]
     listing = "".join(f"    - {s}\n" for s in sources)
     (root / "tools/riscv_build/config.modular.yaml").write_text(
-        f"""# The ACT4 track on the modular simulation platform (Insper-RISC-V, src/simulation/modular): the ROM and the RAM of
-# 1 MB each, inside the chip (integrated model) or behind the caches of 4 kbit (external model, for the
+        f"""# The ACT4 track on the modular simulation platform (Insper-RISC-V, src/simulation/modular): the instruction and data
+# memories of 1 MB each, inside the chip (integrated model) or behind the caches of 4 kbit (external model, for the
 # profiles with Zifencei). Written by gen_profiles.py from the config.yaml of the modular platform of the Insper-RISC-V submodule; nobody edits it.
 #
 # The VHDL comes from the Insper-RISC-V submodule; the top that cocotb drives is act_modular_top, which gives
@@ -229,18 +229,18 @@ sim:
   ghdl_std: "08"
   # In dependency order, relative to this project's root.
   vhdl_sources:
-{listing}  # The images the harness writes for each ELF: the boot memory is the first 4 KB of the code, the ROM the
-  # code region and the RAM the data region.
+{listing}  # The images the harness writes for each ELF: the boot memory is the first 4 KB of the code, the instruction
+  # memory the code region and the data memory the data region.
   parameters:
     BOOT_MEMORY_FILE: "{{boot_hex_path}}"
-    ROM_FILE: "{{hex_path}}"
-    RAM_FILE: "{{ram_hex_path}}"
+    INSTR_FILE: "{{hex_path}}"
+    DATA_FILE: "{{ram_hex_path}}"
 
 act:
   # The checkout of ACT4 in the ci-act4 image: its tests, its gems and its make are of one commit, which every run records.
   vendor_dir: {ACT4_DIR}
   jobs: 0
-  # Where the data region of the ELFs starts (the RAM) and the size of the boot memory.
+  # Where the data region of the ELFs starts (the data memory) and the size of the boot memory.
   ram_base: 0x100000
   boot_memory_bytes: 0x1000
 """

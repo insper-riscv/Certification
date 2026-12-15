@@ -17,32 +17,43 @@ import target_gen  # noqa: E402
 def _fake_profile_config_pkg(monkeypatch: pytest.MonkeyPatch) -> None:
     """O `riscv-tools platform sync` vem da imagem; aqui o `config_pkg` do perfil é um texto fixo."""
     monkeypatch.setattr(
-        target_gen, "profile_config_pkg", lambda root, out, name, spec, ext: f"-- config_pkg de {name}\nconstant IS_E : boolean := false;\n"
+        target_gen, "profile_config_pkg", lambda root, out, name, spec, ext: f"-- config_pkg de {name}\nconstant RVE : boolean := false;\n"
     )
+
+
+def test_a_switch_is_set_on_the_constant_with_the_value() -> None:
+    """A troca pelo nome novo alcança o anterior, e uma chave ausente é erro."""
+    generated = "constant HAS_M : boolean := false;\nconstant ISA_M : boolean := HAS_M;\n"
+    assert "constant HAS_M : boolean := true;" in target_gen.set_switch(generated, "ISA_M", True)
+    assert "constant ISA_M : boolean := HAS_M;" in target_gen.set_switch(generated, "ISA_M", True)
+    handwritten = "constant ISA_M : boolean := false;\n"
+    assert "constant ISA_M : boolean := true;" in target_gen.set_switch(handwritten, "ISA_M", True)
+    with pytest.raises(ValueError, match="without the switch"):
+        target_gen.set_switch(generated, "ISA_A", True)
 
 
 def test_generated_target_follows_the_memory_model(tmp_path: Path) -> None:
     """O alvo de um perfil de referência traz o config com os genéricos do modelo de memória e a variante de Zifencei."""
-    model = memory_models.parse("rom=ext,ram=ext,icache=on,dcache=on")
+    model = memory_models.parse("instr=ext,data=ext,icache=on,dcache=on")
     config = target_gen.write_generated(ROOT, tmp_path, "rv32im_zifencei", {"M", "Zifencei"}, model, 4)
     text = config.read_text()
     assert config == tmp_path / "config.yaml"
-    assert 'ROM_EXTERNAL: "true"' in text and 'RAM_EXTERNAL: "true"' in text
+    assert 'INSTR_EXTERNAL: "true"' in text and 'DATA_EXTERNAL: "true"' in text
     assert "jobs: 4" in text and "sdram_base: 0x100000" in text
-    assert "  config_pkg: |\n    -- config_pkg de rv32im_zifencei\n    constant IS_E" in text and "HAS_M" not in text
-    assert (tmp_path / "act/rv32im_zifencei__rom-ext_ram-ext_ic-on_dc-on/test_config.yaml").exists()
-    assert (tmp_path / "act/rv32im_zifencei__rom-ext_ram-ext_ic-on_dc-on-ram/link.ld").exists()
+    assert "  config_pkg: |\n    -- config_pkg de rv32im_zifencei\n    constant RVE" in text and "ISA_M:" not in text
+    assert (tmp_path / "act/rv32im_zifencei__instr-ext_data-ext_ic-on_dc-on/test_config.yaml").exists()
+    assert (tmp_path / "act/rv32im_zifencei__instr-ext_data-ext_ic-on_dc-on-ram/link.ld").exists()
 
 
 def test_generated_target_with_internal_memories_has_no_images(tmp_path: Path) -> None:
-    """Sem memória externa, o config não aponta imagens de SDRAM nem variante de RAM."""
-    model = memory_models.parse("rom=int,ram=int,icache=off,dcache=off")
+    """Sem memória externa, o config não aponta imagens de SDRAM nem variante na memória de dados."""
+    model = memory_models.parse("instr=int,data=int,icache=off,dcache=off")
     text = target_gen.write_generated(ROOT, tmp_path, "rv32i", set(), model, None).read_text()
-    assert 'ROM_EXTERNAL: "false"' in text and "sdram_base" not in text and "ram_tests" not in text
+    assert 'INSTR_EXTERNAL: "false"' in text and "sdram_base" not in text and "data_tests" not in text
 
 
 def test_board_target_maps_flash_and_sdram(tmp_path: Path) -> None:
-    """O alvo da placa põe a FLASH em 0x1000 e a SDRAM em 0x40000000 no Sail, e o config estende o da DE0-CV."""
+    """O alvo da placa põe as instruções em 0x1000 e os dados em 0x40000000 no Sail, e o config estende o da DE0-CV."""
     config = target_gen.write_board(ROOT, tmp_path, "rv32im_zifencei", {"M", "Zifencei"}, None)
     text = config.read_text()
     assert "config.platform-de0-cv.yaml" in text and "flash_entry: 0x1200" in text and "sdram_base: 0x40000000" in text

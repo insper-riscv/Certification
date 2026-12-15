@@ -30,7 +30,7 @@ params:
   MISA_CSR_IMPLEMENTED: true
 
   # endianness — real, not a placeholder: matches this core's actual
-  # StoreManager/RAM byte ordering (little-endian, like every RISC-V
+  # StoreManager and data memory byte ordering (little-endian, like every RISC-V
   # implementation).
   M_MODE_ENDIANNESS: little
 
@@ -86,7 +86,7 @@ params:
   # though nothing traps today.
   PRECISE_SYNCHRONOUS_EXCEPTIONS: true
 
-  # No PMA hardware; this core's RAM byte-enable (ram_byteena, see
+  # No PMA hardware; this core's data memory byte-enable (ram_byteena, see
   # StoreManager.vhd) is a 4-byte natural granule.
   PMA_GRANULARITY: 2
 

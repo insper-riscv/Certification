@@ -4,8 +4,8 @@
 #
 # See link.ld for why this differs from every other config's
 # rvmodel_macros.h in this vendored framework: Harvard MODIFICADO
-# (separate instruction/data buses, ROM has no write path), so
-# RVMODEL_BOOT below does the ROM->RAM copy + bss-zero + sp/gp setup
+# (separate instruction/data buses, the instruction memory has no write path), so
+# RVMODEL_BOOT below does the instruction-to-data memory copy + bss-zero + sp/gp setup
 # this project's own crt0.S does for its regular tests — none of that
 # is needed on the unified-memory targets (spike, cva6, ...) this
 # macro file was originally modeled on.
@@ -49,7 +49,7 @@
 
 # RVMODEL_BOOT: the core has no CSRs and no privilege modes, so RVMODEL_BOOT_TO_MMODE stays
 # undefined and RVMODEL_BOOT is the only boot-time hook. The simulation loads the data of the
-# ELF straight into the RAM, so the boot only sets the registers a test relies on:
+# ELF straight into the data memory, so the boot only sets the registers a test relies on:
 #   1. gp, with `.option norelax`: a `la` of a symbol within +/-0x800 of gp would otherwise be
 #      relaxed into a gp-relative access while gp is still zero.
 #   2. sp, at the top of the stack that the linker script reserves.
@@ -89,8 +89,8 @@
 
 ##### IO #####
 
-# No initialization needed — the "console" is a single plain RAM
-# word (rv32_act_console, see link.ld), watched directly off the
+# No initialization needed — the "console" is a single plain data
+# memory word (rv32_act_console, see link.ld), watched directly off the
 # ram_addr/ram_wdata bus by tools/riscv_build/act/sim/test_act.py,
 # not a real UART with a status/ready register to poll.
 //#define RVMODEL_IO_INIT(_R1, _R2, _R3)

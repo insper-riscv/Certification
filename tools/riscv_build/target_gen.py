@@ -2,7 +2,7 @@
 
 O alvo de um perfil (UDB, `sail.json`, `test_config.yaml` e o linker) não depende do modelo de memória: o mapa
 é o mesmo (BOOT_MEMORY, ROM e RAM de 1 MB) e a ROM e a RAM só mudam de lugar dentro do chip simulado. O que muda
-com o modelo de memória é o config do `certify`: os genéricos `ROM_EXTERNAL` e `RAM_EXTERNAL` e a forma das
+com o modelo de memória é o config do `certify`: os genéricos `INSTR_EXTERNAL` e `DATA_EXTERNAL` e a forma das
 imagens e do testbench. `gen_profiles.py` e `gen_flash_profiles.py` usam estas funções para os configs
 versionados, e `gen_profiles.py --profile P --memory Y --out DIR` para um alvo gerado em tempo de execução.
 """
@@ -201,7 +201,7 @@ def matrix_profile_name(name: str, ext: set[str]) -> str:
 
     Os nomes de `minimal_profiles.yaml` (como `rv32im_full`) são apelidos de cobertura; o `--profile` do
     `riscv-tools` só conhece os nomes da matriz: a base, a letra `m` e os tokens na ordem da matriz. A matriz
-    só tem a base `rv32i`; a base E é ligada depois, em `IS_E` do `config_pkg`.
+    só tem a base `rv32i`; a base E é ligada depois, em `RVE` do `config_pkg`.
     """
     base = "rv32i" + ("m" if "M" in ext else "")
     csr = ["Zicsr"] if "Zicsr" in ext and not {"Zicntr", "Zihpm"} & ext else []
@@ -210,6 +210,40 @@ def matrix_profile_name(name: str, ext: set[str]) -> str:
     if "Zmmul" in ext and "M" not in ext:
         tokens.append("Zmmul")
     return "_".join([base, *(t.lower() for t in tokens)])
+
+
+def set_switch(text: str, name: str, value: bool) -> str:
+    """Troca o valor de uma chave num `config_pkg` gerado.
+
+    O pacote declara a chave com o nome novo e com o anterior, e só um tem o valor. O outro o copia, então a
+    troca segue a cópia até a constante com o valor, para os dois nomes nunca divergirem.
+
+    Parameters
+    ----------
+    text : str
+        O texto do `config_pkg`.
+    name : str
+        O nome novo da chave, como `PRIV_M_INTERRUPTS`.
+    value : bool
+        O valor.
+
+    Returns
+    -------
+    str
+        O texto com o valor trocado.
+
+    Raises
+    ------
+    ValueError
+        Se o pacote não declara a chave com um valor.
+    """
+    copy = re.search(rf"constant\s+{name}\s*:\s*boolean\s*:=\s*(?!(?:true|false)\b)(\w+)\s*;", text)
+    holder = copy[1] if copy else name
+    pattern = rf"(constant\s+{holder}\s*:\s*boolean\s*:=\s*)(?:true|false)\b"
+    text, count = re.subn(pattern, rf"\g<1>{str(value).lower()}", text)
+    if not count:
+        raise ValueError(f"config_pkg without the switch {name}")
+    return text
 
 
 def profile_config_pkg(root: Path, out: Path, name: str, spec: str, ext: set[str]) -> str:
@@ -230,7 +264,7 @@ def profile_config_pkg(root: Path, out: Path, name: str, spec: str, ext: set[str
         O modelo de memória (`--memory`).
     ext : set of str
         As extensões do perfil. A plataforma modular tem interrupções, que exigem Zicsr, então um perfil sem CSR as
-        desliga (`HAS_INTERRUPTS` falso), senão o `config_pkg` falha na elaboração. As extensões fora da matriz do
+        desliga (`PRIV_M_INTERRUPTS` falso), senão o `config_pkg` falha na elaboração. As extensões fora da matriz do
         Core (Zimop, Zicond, Zihintntl e Zihintpause) não entram no nome de `--profile`: o `config_pkg` sai para o
         perfil da matriz e cada uma é ligada ou desligada pelo que o perfil tem.
 
@@ -249,12 +283,11 @@ def profile_config_pkg(root: Path, out: Path, name: str, spec: str, ext: set[str
     )
     text = str(yaml.safe_load(synced.read_text())["sim"]["config_pkg"])
     if is_e(name):
-        text = re.sub(r"(constant IS_E\s*:\s*boolean\s*:=\s*)false", r"\1true", text)
+        text = set_switch(text, "RVE", True)
     if not has_csr(ext):
-        text = re.sub(r"(constant HAS_INTERRUPTS\s*:\s*boolean\s*:=\s*)true", r"\1false", text)
+        text = set_switch(text, "PRIV_M_INTERRUPTS", False)
     for extra in EXTRAS:
-        flag = str(extra in ext).lower()
-        text = re.sub(rf"(constant HAS_{extra.upper()}\s*:\s*boolean\s*:=\s*)(?:true|false)", rf"\g<1>{flag}", text)
+        text = set_switch(text, f"ISA_{extra.upper()}", extra in ext)
     return text
 
 
@@ -300,18 +333,18 @@ def write_generated(root: Path, out: Path, name: str, ext: set[str], model: Memo
         shutil.copyfile(rb / "act" / BASE / "link-ram.ld", ram / "link.ld")
         ram_lines = (
             "  # tests that rewrite their own code run from the variant, with the body in the RAM\n"
-            "  ram_tests: [Zifencei-fence.i-00]\n"
-            f"  ram_target_config: {_relative(ram / 'test_config.yaml', root)}\n"
-            '  ram_extensions: "Zifencei"\n'
+            "  data_tests: [Zifencei-fence.i-00]\n"
+            f"  data_target_config: {_relative(ram / 'test_config.yaml', root)}\n"
+            '  data_extensions: "Zifencei"\n'
         )
     images = ""
     place = ""
-    if model.ram_external:
+    if model.data_external:
         # the chip of the RAM holds the data image, and the testbench reads the tohost word from it
         images = (
             '    BOOT_MEMORY_FILE: "{hex_path}"\n'
-            '    ROM_FILE: "{hex_path}"\n'
-            '    RAM_FILE: "{sdram_hex_path}"\n'
+            '    INSTR_FILE: "{hex_path}"\n'
+            '    DATA_FILE: "{sdram_hex_path}"\n'
         )
         place = "  flash_base: 0x0\n  sdram_base: 0x100000\n"
     isa = "isa:\n  base: e\n\n" if is_e(name) else ""
@@ -335,8 +368,8 @@ def write_generated(root: Path, out: Path, name: str, ext: set[str], model: Memo
         f"{config_pkg}"
         "  parameters:\n"
         f"{images}"
-        f'    ROM_EXTERNAL: "{str(model.rom_external).lower()}"\n'
-        f'    RAM_EXTERNAL: "{str(model.ram_external).lower()}"\n'
+        f'    INSTR_EXTERNAL: "{str(model.instr_external).lower()}"\n'
+        f'    DATA_EXTERNAL: "{str(model.data_external).lower()}"\n'
         "\n"
         "act:\n"
         f"{jobs_line}"
@@ -420,9 +453,9 @@ def write_board(root: Path, out: Path, name: str, ext: set[str], jobs: int | Non
         write_board_target(rb, name, ext, ram, f"{tgt}-ram", _relative(ram, root), ram_variant=True)
         ram_lines = (
             "  # tests that rewrite their own code run from the variant, with the body in the SDRAM\n"
-            "  ram_tests: [Zifencei-fence.i-00]\n"
-            f"  ram_target_config: {_relative(ram / 'test_config.yaml', root)}\n"
-            '  ram_extensions: "Zifencei"\n'
+            "  data_tests: [Zifencei-fence.i-00]\n"
+            f"  data_target_config: {_relative(ram / 'test_config.yaml', root)}\n"
+            '  data_extensions: "Zifencei"\n'
         )
     jobs_line = f"  jobs: {jobs}\n" if jobs is not None else ""
     base = rb / "config.platform-de0-cv.yaml"

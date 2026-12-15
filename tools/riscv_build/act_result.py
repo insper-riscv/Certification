@@ -1,16 +1,17 @@
-"""Recolhe o resultado de um job de certificação ACT4 para o release.
+"""Recolhe o resultado de um job ACT4 (autoteste) para o release.
 
 Uso, da raiz do repositório e depois do `riscv-tools --config build/target/config.yaml certify`:
 
-    uv run python tools/riscv_build/act_result.py collect --profile P --memory rom=int,ram=int,icache=off,dcache=off \\
+    uv run python tools/riscv_build/act_result.py collect --profile P --memory instr=int,data=int,icache=off,dcache=off \\
         --config build/target/config.yaml --out build/act4-result
     uv run python tools/riscv_build/act_result.py commit
 
 O `certify` escreve o resumo `PASS`/`FAIL` por teste em `logs/certification/latest.log`, e o `make` do ACT4 grava
 os ELFs em `<ACT4_DIR>/work/<alvo>/elfs/<base>/<pasta>/<teste>.elf` e a lista de testes selecionados em
 `<ACT4_DIR>/work/<alvo>/test_list.md`. O `collect` junta essas duas fontes em `result.json`, que dá o veredito
-de cada ELF com o seu módulo (a pasta de testes), e copia o log, a lista e o `config.yaml` para a pasta de
-saída, que o workflow sobe como artifact `act4-result-<perfil>-<modelo>`. Nada precisa mudar no riscv-tools.
+de cada ELF com o seu módulo (a pasta de testes), e copia para a pasta de saída o log, a lista, o `config.yaml`
+e o alvo que o ACT4 leu (o descritor UDB, `sail.json`, `test_config.yaml`, `rvmodel_macros.h` e os linkers),
+que o workflow sobe como artifact. Nada precisa mudar no riscv-tools.
 """
 
 import argparse
@@ -33,7 +34,10 @@ _VERDICT = re.compile(r"^  (PASS|FAIL)  (\S+)$")
 # O nome de um perfil e de um modelo de memória só têm estes caracteres.
 _NAME = re.compile(r"[A-Za-z0-9_]+")
 
-SCHEMA = 1
+SCHEMA = 2
+
+# A extensão E, que o UDB publicado não declara, vem deste arquivo do repositório (install_udb_overlay.sh).
+E_OVERLAY = "tools/riscv_build/act/udb-overlay/ext/E.yaml"
 
 
 def act4_commit(act_dir: Path = ACT4_DIR) -> str:
@@ -119,6 +123,45 @@ def _target_name(test_config: Path) -> str:
     return str(yaml.safe_load(test_config.read_text())["name"])
 
 
+def copy_target(test_config: Path, out: Path) -> str:
+    """Copia para `out` os arquivos do alvo que o ACT4 leu.
+
+    Parameters
+    ----------
+    test_config : Path
+        O `test_config.yaml` do alvo.
+    out : Path
+        A pasta de saída do job.
+
+    Returns
+    -------
+    str
+        O nome do arquivo do descritor UDB dentro do alvo.
+
+    Raises
+    ------
+    SystemExit
+        Se o `test_config.yaml` cita um arquivo que não existe.
+    """
+    config = yaml.safe_load(test_config.read_text())
+    folder = test_config.parent
+    wanted = {"udb.yaml": str(config["udb_config"]), "test_config.yaml": test_config.name}
+    for name in (str(config["linker_script"]), "link-ram.ld", "sail.json", "rvmodel_macros.h"):
+        wanted[name] = name
+    for target, source in wanted.items():
+        path = folder / source
+        if path.is_file():
+            shutil.copyfile(path, out / target)
+        elif target in ("udb.yaml", "sail.json"):
+            raise SystemExit(f"{path} does not exist: the target is incomplete")
+    return str(config["udb_config"])
+
+
+def udb_extensions(udb: Path) -> list[str]:
+    """Lê os nomes das extensões que um descritor UDB declara, na ordem do arquivo."""
+    return [str(e["name"]) for e in yaml.safe_load(udb.read_text())["implemented_extensions"]]
+
+
 def collect(args: argparse.Namespace) -> None:
     """Grava `result.json` e copia o log, a lista de testes e o config do job.
 
@@ -144,8 +187,8 @@ def collect(args: argparse.Namespace) -> None:
 
     work_root = Path(args.vendor_dir) / "work"
     targets = [_target_name(root / act["target_config"])]
-    if act.get("ram_target_config"):
-        targets.append(_target_name(root / act["ram_target_config"]))
+    if act.get("data_target_config"):
+        targets.append(_target_name(root / act["data_target_config"]))
     keys: dict[str, str] = {}
     for target in targets:
         keys.update({stem: key for stem, key in elf_keys(work_root / target).items() if stem not in keys})
@@ -159,6 +202,12 @@ def collect(args: argparse.Namespace) -> None:
     test_list = work_root / targets[0] / "test_list.md"
     if test_list.is_file():
         shutil.copyfile(test_list, out / "test_list.md")
+    copy_target(root / act["target_config"], out)
+    extensions = udb_extensions(out / "udb.yaml")
+    base = "rv32e" if "E" in extensions else "rv32i"
+    if base == "rv32e":
+        shutil.copyfile(root / E_OVERLAY, out / "udb-overlay-E.yaml")
+    suites = sorted(p.name for p in (Path(args.vendor_dir) / "tests" / base).iterdir() if p.is_dir())
     data = {
         "schema": SCHEMA,
         "profile": args.profile,
@@ -166,6 +215,9 @@ def collect(args: argparse.Namespace) -> None:
         "slug": model.slug,
         "extensions": str(act["extensions"]).split(","),
         "act4_commit": act4_commit(Path(args.vendor_dir)),
+        "udb_extensions": extensions,
+        "act4_suites": suites,
+        "run_url": args.run_url,
         "results": results,
     }
     (out / "result.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
@@ -183,6 +235,7 @@ def main() -> None:
     one.add_argument("--config", default="build/target/config.yaml", help="config.yaml that certify ran, from the root")
     one.add_argument("--out", default="build/act4-result", help="folder that receives the files")
     one.add_argument("--root", default=".")
+    one.add_argument("--run-url", default="", help="address of the run that produced this result")
     one.add_argument("--log", default="logs/certification/latest.log", help="log of certify, from the root")
     one.add_argument("--vendor-dir", default=str(ACT4_DIR), help="the ACT4 checkout that certify used (default: ACT4_DIR)")
     sub.add_parser("commit", help="print the ACT4 commit of the image")

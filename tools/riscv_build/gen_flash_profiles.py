@@ -1,14 +1,14 @@
-"""Generate the ACT4 targets of the profiles with Zifencei, which run with the ROM and the RAM behind the caches.
+"""Generate the ACT4 targets of the profiles with Zifencei, which run with the instruction and data memories behind the caches.
 
 Usage, from the root of the Certification repository, after gen_profiles.py:
 
     uv run python tools/riscv_build/gen_flash_profiles.py
 
 FENCE.I invalidates the instruction cache, so a profile with Zifencei needs the external model of the modular
-simulation platform: the code in the ROM (a FLASH chip behind the instruction cache) and the data in the RAM
-(a chip behind the data cache). For each of these profiles it writes tools/riscv_build/act/flash-<name>/ (the
+simulation platform: the code in the instruction memory (a FLASH chip behind the instruction cache) and the
+data in the data memory (a chip behind the data cache). For each of these profiles it writes tools/riscv_build/act/flash-<name>/ (the
 profile's target with the linker script of the template), tools/riscv_build/act/flash-ram-<name>/ (the variant
-of the Zifencei test, whose body runs from the RAM) and tools/riscv_build/config.flash-<name>.yaml and
+of the Zifencei test, whose body runs from the data memory) and tools/riscv_build/config.flash-<name>.yaml and
 config.flash-ram-<name>.yaml, to run with
 `riscv-tools --config tools/riscv_build/config.flash-<name>.yaml certify`.
 """
@@ -26,16 +26,16 @@ template = rb / "act/rv32im-min"
 
 def sim_config(target: str, extensions: str, params: str, ram_variant: bool, rtgt: str, e_base: bool) -> str:
     # ram_variant: the config of the variant itself, or of a target that needs none (RV32E)
-    """Escreve o config de simulação de um alvo na plataforma modular com a ROM e a RAM atrás das caches."""
+    """Escreve o config de simulação de um alvo na plataforma modular com as duas memórias atrás das caches."""
     ram_lines = "" if ram_variant else (
-        "  # tests that rewrite their own code run from the variant, with the body in the RAM\n"
-        "  ram_tests: [Zifencei-fence.i-00]\n"
-        f"  ram_target_config: tools/riscv_build/act/{rtgt}/test_config.yaml\n"
-        '  ram_extensions: "Zifencei"\n'
+        "  # tests that rewrite their own code run from the variant, with the body in the data memory\n"
+        "  data_tests: [Zifencei-fence.i-00]\n"
+        f"  data_target_config: tools/riscv_build/act/{rtgt}/test_config.yaml\n"
+        '  data_extensions: "Zifencei"\n'
     )
     isa = "isa:\n  base: e\n\n" if e_base else ""
     return (
-        f"# The ACT4 track of {target} on the modular platform with the ROM and the RAM behind the caches: the\n"
+        f"# The ACT4 track of {target} on the modular platform with both memories behind the caches: the\n"
         "# platform (config.modular.yaml) with the target, the extensions and the hardware of the profile.\n"
         "#\n"
         f"#   uv run riscv-tools --config tools/riscv_build/config.{target}.yaml certify\n"
@@ -46,18 +46,18 @@ def sim_config(target: str, extensions: str, params: str, ram_variant: bool, rtg
         "  parameters:\n"
         # the code of the ELF from address 0 is also the image of the boot memory, which holds its first 4 KB
         '    BOOT_MEMORY_FILE: "{hex_path}"\n'
-        '    ROM_FILE: "{hex_path}"\n'
-        '    RAM_FILE: "{sdram_hex_path}"\n'
-        '    ROM_EXTERNAL: "true"\n'
-        '    RAM_EXTERNAL: "true"\n'
+        '    INSTR_FILE: "{hex_path}"\n'
+        '    DATA_FILE: "{sdram_hex_path}"\n'
+        '    INSTR_EXTERNAL: "true"\n'
+        '    DATA_EXTERNAL: "true"\n'
         f"{params}"
         "\n"
         "act:\n"
         f"  target_config: tools/riscv_build/act/{target}/test_config.yaml\n"
         f'  extensions: "{extensions}"\n'
         f"{ram_lines}"
-        "  # The code is in the ROM, behind the instruction cache, and the data in the RAM, behind the data cache; the\n"
-        "  # images start at the address 0 of the ROM (the boot memory stub is in the first 4 KB) and at the base of the RAM.\n"
+        "  # The code is in the instruction memory and the data in the data memory, each behind its cache; the images\n"
+        "  # start at the address 0 of the former (the boot memory stub is in the first 4 KB) and at the base of the latter.\n"
         "  flash_base: 0x0\n"
         "  sdram_base: 0x100000\n"
     )
@@ -73,7 +73,7 @@ for name, ext in reference_profiles(root):
     params = parameter_lines(ext, name)
 
     # ACT4 has no Zifencei test for the RV32E base (tests/rv32e has no Zifencei folder), so an E profile
-    # needs no variant with the body of the test in the RAM.
+    # needs no variant with the body of the test in the data memory.
     e_base = is_e(name)
     for target, linker in (((tgt, "link.ld"),) if e_base else ((tgt, "link.ld"), (rtgt, "link-ram.ld"))):
         dst = rb / "act" / target

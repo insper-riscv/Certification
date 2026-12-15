@@ -16,11 +16,11 @@ on:
         description: "Memory model (--memory syntax of riscv-tools)"
         type: choice
         options:
-          - rom=int,ram=int,icache=off,dcache=off
-          - rom=int,ram=ext,icache=off,dcache=on
-          - rom=ext,ram=int,icache=on,dcache=off
-          - rom=ext,ram=ext,icache=on,dcache=on
-        default: rom=ext,ram=ext,icache=on,dcache=on
+          - instr=int,data=int,icache=off,dcache=off
+          - instr=int,data=ext,icache=off,dcache=on
+          - instr=ext,data=int,icache=on,dcache=off
+          - instr=ext,data=ext,icache=on,dcache=on
+        default: instr=ext,data=ext,icache=on,dcache=on
       target:
         description: "simulated runs in GHDL on a GitHub runner; real runs on the DE0-CV board (self-hosted runner, not configured yet)"
         type: choice
@@ -61,7 +61,7 @@ jobs:
           fi
           [ "$TARGET" = "simulated" ] || { echo "::error::target must be simulated or real"; exit 1; }
           printf '%s' "$PROFILE" | grep -Eq '^[A-Za-z0-9_]{1,80}$' || { echo "::error::'$PROFILE' is not a profile name"; exit 1; }
-          printf '%s' "$MEMORY" | grep -Eq '^rom=(int|ext),ram=(int|ext),icache=(on|off),dcache=(on|off)$' || { echo "::error::memory is not a valid model"; exit 1; }
+          printf '%s' "$MEMORY" | grep -Eq '^instr=(int|ext),data=(int|ext),icache=(on|off),dcache=(on|off)$' || { echo "::error::memory is not a valid model"; exit 1; }
           printf '%s' "$JOBS" | grep -Eq '^[0-9]{1,2}$' || { echo "::error::jobs must be a number from 0 to 64"; exit 1; }
           [ "$JOBS" -le 64 ] || { echo "::error::jobs must be a number from 0 to 64"; exit 1; }
 
