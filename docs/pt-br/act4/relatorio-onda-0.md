@@ -24,7 +24,7 @@ Cada perfil rodou em um contêiner da imagem `ci-act4` numa workstation distinta
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `profile-rv32i` (controle) | I | memórias no chip | 39 | 39 aprovados | 417 s |
 | `profile-rv32im` | I, M, Zmmul | memórias no chip | 51 | 51 aprovados | 541 s |
-| `flash-rv32im_zicclsm_zicntr_zihpm_zifencei` | I, M, Zmmul, Zicsr, Zicntr, Zihpm, Zifencei, Zicclsm | FLASH e RAM atrás das caches | 67 | 67 aprovados | 656 s |
+| `flash-rv32im_zicclsm_zicntr_zihpm_zifencei` | I, M, Zmmul, Zicsr, Zicntr, Zihpm, Zifencei, Zicclsm | Instruções e dados atrás das caches | 67 | 67 aprovados | 656 s |
 | `adhoc-zimop` | I, Zimop | memórias no chip | 79 | 79 aprovados | 741 s |
 | `adhoc-zicond` | I, Zicond | memórias no chip | 41 | 41 aprovados | 397 s |
 | `adhoc-todas` | I, M, Zmmul, Zicsr, Zicntr, Zihpm, Zicclsm, Zimop, Zicond, Zihintntl, Zihintpause | memórias no chip | 113 | 113 aprovados | 1100 s |
