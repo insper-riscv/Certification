@@ -4,7 +4,7 @@ Uso, da raiz do repositório:
 
     uv run python tools/riscv_build/act_matrix.py minimal
     uv run python tools/riscv_build/act_matrix.py all [--only REGEX]
-    uv run python tools/riscv_build/act_matrix.py one --profile P --memory rom=ext,ram=ext,icache=on,dcache=on
+    uv run python tools/riscv_build/act_matrix.py one --profile P --memory instr=ext,data=ext,icache=on,dcache=on
 
 Os três modos escolhem os perfis (os mínimos de minimal_profiles.yaml, todos os da matriz do Core mais os
 mínimos, ou um só) e os cruzam com as 16 combinações de memória e cache. As que o topo modular não aceita

@@ -119,13 +119,13 @@ def test_collect_writes_result_json(tmp_path: Path) -> None:
     (act / "work/t/test_list.md").write_text("# list\n")
     (tmp_path / ".tag").write_text("e7b9a78869f5839836037e764d4700d71879590b\n4.1.0\n")
     args = argparse.Namespace(
-        root=str(root), profile="rv32e", memory="rom=int,ram=int,icache=off,dcache=off", config="build/target/config.yaml",
+        root=str(root), profile="rv32e", memory="instr=int,data=int,icache=off,dcache=off", config="build/target/config.yaml",
         out=str(tmp_path / "out"), log="logs/certification/latest.log", vendor_dir=str(act), run_url="",
     )
     act_result.collect(args)
     data = json.loads((tmp_path / "out/result.json").read_text())
     assert data["results"] == {"rv32e/E/E-add-00": "PASS", "rv32e/E/E-sub-00": "FAIL"}
-    assert data["slug"] == "rom-int_ram-int_ic-off_dc-off"
+    assert data["slug"] == "instr-int_data-int_ic-off_dc-off"
     assert data["extensions"] == ["E", "M", "Zmmul"]
     assert data["act4_commit"] == "e7b9a78869f5839836037e764d4700d71879590b"
     assert (tmp_path / "out/latest.log").read_text() == LOG

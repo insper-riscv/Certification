@@ -2,7 +2,7 @@
 
 Uso, da raiz do repositório e depois do `riscv-tools --config build/target/config.yaml certify`:
 
-    uv run python tools/riscv_build/act_result.py collect --profile P --memory rom=int,ram=int,icache=off,dcache=off \\
+    uv run python tools/riscv_build/act_result.py collect --profile P --memory instr=int,data=int,icache=off,dcache=off \\
         --config build/target/config.yaml --out build/act4-result
     uv run python tools/riscv_build/act_result.py commit
 
@@ -187,8 +187,8 @@ def collect(args: argparse.Namespace) -> None:
 
     work_root = Path(args.vendor_dir) / "work"
     targets = [_target_name(root / act["target_config"])]
-    if act.get("ram_target_config"):
-        targets.append(_target_name(root / act["ram_target_config"]))
+    if act.get("data_target_config"):
+        targets.append(_target_name(root / act["data_target_config"]))
     keys: dict[str, str] = {}
     for target in targets:
         keys.update({stem: key for stem, key in elf_keys(work_root / target).items() if stem not in keys})

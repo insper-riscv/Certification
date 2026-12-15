@@ -12,14 +12,14 @@ sys.path.insert(0, str(ROOT / "tools/riscv_build"))
 
 import release_notes
 
-INT = "rom=int,ram=int,icache=off,dcache=off"
-EXT = "rom=ext,ram=ext,icache=on,dcache=on"
+INT = "instr=int,data=int,icache=off,dcache=off"
+EXT = "instr=ext,data=ext,icache=on,dcache=on"
 COMMIT = "e7b9a78869f5839836037e764d4700d71879590b"
 
 
 def _write(results: Path, profile: str, memory: str, elfs: list[str], verdict: str = "PASS", commit: str = COMMIT) -> None:
     """Grava a pasta de um job com o seu result.json e um log."""
-    slug = "rom-int_ram-int_ic-off_dc-off" if memory == INT else "rom-ext_ram-ext_ic-on_dc-on"
+    slug = "instr-int_data-int_ic-off_dc-off" if memory == INT else "instr-ext_data-ext_ic-on_dc-on"
     folder = results / f"act4-result-{profile}-{slug}"
     folder.mkdir(parents=True)
     data = {
@@ -76,8 +76,8 @@ def test_auto_release_files(results: Path, tmp_path: Path) -> None:
     assert all(Path(p).is_file() for p in attached)
     with tarfile.open(attached[2]) as tar:
         names = sorted(tar.getnames())
-    assert "rv32im/rom-ext_ram-ext_ic-on_dc-on/latest.log" in names
-    assert "rv32im/rom-int_ram-int_ic-off_dc-off/result.json" in names
+    assert "rv32im/instr-ext_data-ext_ic-on_dc-on/latest.log" in names
+    assert "rv32im/instr-int_data-int_ic-off_dc-off/result.json" in names
 
 
 def test_notes_count_elfs_from_the_results(results: Path, tmp_path: Path) -> None:
@@ -143,7 +143,7 @@ def test_a_failed_elf_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixtu
 
 def test_missing_job_of_the_matrix_is_refused(results: Path, tmp_path: Path) -> None:
     """Se um par planejado não tem resultado, não há release."""
-    matrix = json.dumps([{"profile": "rv32i", "slug": "rom-int_ram-int_ic-off_dc-off"}, {"profile": "rv32i_zimop", "slug": "rom-int_ram-int_ic-off_dc-off"}])
+    matrix = json.dumps([{"profile": "rv32i", "slug": "instr-int_data-int_ic-off_dc-off"}, {"profile": "rv32i_zimop", "slug": "instr-int_data-int_ic-off_dc-off"}])
     assert release_notes.main(_args(results, tmp_path / "out", "--matrix", matrix)) == 1
     assert not (tmp_path / "out").exists()
 
@@ -172,7 +172,7 @@ def test_scope_counts_only_the_elfs_that_ran(tmp_path: Path) -> None:
 
 def test_different_descriptors_of_a_profile_are_refused(results: Path, tmp_path: Path) -> None:
     """Dois jobs do mesmo perfil com descritores diferentes não viram release."""
-    (results / "act4-result-rv32im-rom-ext_ram-ext_ic-on_dc-on" / "udb.yaml").write_text("name: other\n")
+    (results / "act4-result-rv32im-instr-ext_data-ext_ic-on_dc-on" / "udb.yaml").write_text("name: other\n")
     assert release_notes.main(_args(results, tmp_path / "out")) == 1
     assert not (tmp_path / "out").exists()
 

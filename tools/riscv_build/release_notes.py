@@ -278,12 +278,12 @@ def describe_memory(spec: str) -> dict[str, str]:
     Returns
     -------
     dict of {str: str}
-        As chaves `rom`, `ram`, `icache`, `dcache` e `arch` (a letra A a D da arquitetura coerente).
+        As chaves `instr`, `data`, `icache`, `dcache` e `arch` (a letra A a D da arquitetura coerente).
     """
     model = memory_models.parse(spec)
     return {
-        "rom": "externa (chip de FLASH)" if model.rom_external else "interna",
-        "ram": "externa (chip de RAM)" if model.ram_external else "interna",
+        "instr": "externa (chip de FLASH)" if model.instr_external else "interna",
+        "data": "externa (chip de RAM)" if model.data_external else "interna",
         "icache": "ligada" if model.icache else "desligada",
         "dcache": "ligada" if model.dcache else "desligada",
         "arch": model.architecture or "-",
@@ -493,7 +493,7 @@ def make_notes(args: argparse.Namespace, when: datetime, title: str, results: li
         m = describe_memory(r["memory"])
         run = r["run_url"].rsplit("/", 1)[-1]
         link = f"[{run}]({r['run_url']})" if run else "-"
-        lines.append(f"| `{r['profile']}` | {m['rom']} | {m['ram']} | {m['icache']} | {m['dcache']} | {m['arch']} | {len(r['results'])} | {link} |")
+        lines.append(f"| `{r['profile']}` | {m['instr']} | {m['data']} | {m['icache']} | {m['dcache']} | {m['arch']} | {len(r['results'])} | {link} |")
     lines += [
         "",
         "## 6. Anexos",

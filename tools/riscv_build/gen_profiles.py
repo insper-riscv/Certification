@@ -14,7 +14,7 @@ memories behind the caches); the others extend config.modular.yaml.
 To certify one profile on one memory model without committing anything, generate its target at run time:
 
     uv run python tools/riscv_build/gen_profiles.py --profile rv32i_zimop \\
-        --memory rom=int,ram=ext,icache=off,dcache=on --out build/target [--jobs 4]
+        --memory instr=int,data=ext,icache=off,dcache=on --out build/target [--jobs 4]
     riscv-tools --config build/target/config.yaml certify
 
 The profile is one of the matrix of the Core or of tools/riscv_build/minimal_profiles.yaml. The memory model
@@ -34,7 +34,7 @@ from target_gen import BASE, write_board, write_generated, write_target
 parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
 parser.add_argument("root", nargs="?", default=None, help="root of the repository (default: the current folder)")
 parser.add_argument("--profile", help="generate the target of this profile at run time, instead of the versioned ones")
-parser.add_argument("--memory", help="memory model of the generated target (rom=int|ext,ram=int|ext,icache=on|off,dcache=on|off)")
+parser.add_argument("--memory", help="memory model of the generated target (instr=int|ext,data=int|ext,icache=on|off,dcache=on|off)")
 parser.add_argument("--out", help="folder that receives the generated target and its config.yaml")
 parser.add_argument("--jobs", type=int, help="act.jobs of the generated config (JOBS= of the make of ACT4; 0 is automatic)")
 parser.add_argument("--board", action="store_true", help="generate the target for the DE0-CV board (memory map of the board; no --memory)")

@@ -1,4 +1,4 @@
-# The ACT4 track of flash-rv32em_zicclsm_zicntr_zifencei on the modular platform with the ROM and the RAM behind the caches: the
+# The ACT4 track of flash-rv32em_zicclsm_zicntr_zifencei on the modular platform with both memories behind the caches: the
 # platform (config.modular.yaml) with the target, the extensions and the hardware of the profile.
 #
 #   uv run riscv-tools --config tools/riscv_build/config.flash-rv32em_zicclsm_zicntr_zifencei.yaml certify
@@ -10,10 +10,10 @@ isa:
 sim:
   parameters:
     BOOT_MEMORY_FILE: "{hex_path}"
-    ROM_FILE: "{hex_path}"
-    RAM_FILE: "{sdram_hex_path}"
-    ROM_EXTERNAL: "true"
-    RAM_EXTERNAL: "true"
+    INSTR_FILE: "{hex_path}"
+    DATA_FILE: "{sdram_hex_path}"
+    INSTR_EXTERNAL: "true"
+    DATA_EXTERNAL: "true"
     RVE: "true"
     ISA_ZICSR: "true"
     ISA_ZICCLSM: "true"
@@ -26,7 +26,7 @@ sim:
 act:
   target_config: tools/riscv_build/act/flash-rv32em_zicclsm_zicntr_zifencei/test_config.yaml
   extensions: "E,M,Zmmul,Zicsr,Zicntr,Zifencei,Zicclsm"
-  # The code is in the ROM, behind the instruction cache, and the data in the RAM, behind the data cache; the
-  # images start at the address 0 of the ROM (the boot memory stub is in the first 4 KB) and at the base of the RAM.
+  # The code is in the instruction memory and the data in the data memory, each behind its cache; the images
+  # start at the address 0 of the former (the boot memory stub is in the first 4 KB) and at the base of the latter.
   flash_base: 0x0
   sdram_base: 0x100000

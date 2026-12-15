@@ -29,9 +29,9 @@ def sim_config(target: str, extensions: str, params: str, ram_variant: bool, rtg
     """Escreve o config de simulação de um alvo na plataforma modular com as duas memórias atrás das caches."""
     ram_lines = "" if ram_variant else (
         "  # tests that rewrite their own code run from the variant, with the body in the data memory\n"
-        "  ram_tests: [Zifencei-fence.i-00]\n"
-        f"  ram_target_config: tools/riscv_build/act/{rtgt}/test_config.yaml\n"
-        '  ram_extensions: "Zifencei"\n'
+        "  data_tests: [Zifencei-fence.i-00]\n"
+        f"  data_target_config: tools/riscv_build/act/{rtgt}/test_config.yaml\n"
+        '  data_extensions: "Zifencei"\n'
     )
     isa = "isa:\n  base: e\n\n" if e_base else ""
     return (
@@ -46,10 +46,10 @@ def sim_config(target: str, extensions: str, params: str, ram_variant: bool, rtg
         "  parameters:\n"
         # the code of the ELF from address 0 is also the image of the boot memory, which holds its first 4 KB
         '    BOOT_MEMORY_FILE: "{hex_path}"\n'
-        '    ROM_FILE: "{hex_path}"\n'
-        '    RAM_FILE: "{sdram_hex_path}"\n'
-        '    ROM_EXTERNAL: "true"\n'
-        '    RAM_EXTERNAL: "true"\n'
+        '    INSTR_FILE: "{hex_path}"\n'
+        '    DATA_FILE: "{sdram_hex_path}"\n'
+        '    INSTR_EXTERNAL: "true"\n'
+        '    DATA_EXTERNAL: "true"\n'
         f"{params}"
         "\n"
         "act:\n"

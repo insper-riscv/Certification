@@ -2,7 +2,7 @@
 
 O alvo de um perfil (UDB, `sail.json`, `test_config.yaml` e o linker) não depende do modelo de memória: o mapa
 é o mesmo (BOOT_MEMORY, ROM e RAM de 1 MB) e a ROM e a RAM só mudam de lugar dentro do chip simulado. O que muda
-com o modelo de memória é o config do `certify`: os genéricos `ROM_EXTERNAL` e `RAM_EXTERNAL` e a forma das
+com o modelo de memória é o config do `certify`: os genéricos `INSTR_EXTERNAL` e `DATA_EXTERNAL` e a forma das
 imagens e do testbench. `gen_profiles.py` e `gen_flash_profiles.py` usam estas funções para os configs
 versionados, e `gen_profiles.py --profile P --memory Y --out DIR` para um alvo gerado em tempo de execução.
 """
@@ -333,18 +333,18 @@ def write_generated(root: Path, out: Path, name: str, ext: set[str], model: Memo
         shutil.copyfile(rb / "act" / BASE / "link-ram.ld", ram / "link.ld")
         ram_lines = (
             "  # tests that rewrite their own code run from the variant, with the body in the RAM\n"
-            "  ram_tests: [Zifencei-fence.i-00]\n"
-            f"  ram_target_config: {_relative(ram / 'test_config.yaml', root)}\n"
-            '  ram_extensions: "Zifencei"\n'
+            "  data_tests: [Zifencei-fence.i-00]\n"
+            f"  data_target_config: {_relative(ram / 'test_config.yaml', root)}\n"
+            '  data_extensions: "Zifencei"\n'
         )
     images = ""
     place = ""
-    if model.ram_external:
+    if model.data_external:
         # the chip of the RAM holds the data image, and the testbench reads the tohost word from it
         images = (
             '    BOOT_MEMORY_FILE: "{hex_path}"\n'
-            '    ROM_FILE: "{hex_path}"\n'
-            '    RAM_FILE: "{sdram_hex_path}"\n'
+            '    INSTR_FILE: "{hex_path}"\n'
+            '    DATA_FILE: "{sdram_hex_path}"\n'
         )
         place = "  flash_base: 0x0\n  sdram_base: 0x100000\n"
     isa = "isa:\n  base: e\n\n" if is_e(name) else ""
@@ -368,8 +368,8 @@ def write_generated(root: Path, out: Path, name: str, ext: set[str], model: Memo
         f"{config_pkg}"
         "  parameters:\n"
         f"{images}"
-        f'    ROM_EXTERNAL: "{str(model.rom_external).lower()}"\n'
-        f'    RAM_EXTERNAL: "{str(model.ram_external).lower()}"\n'
+        f'    INSTR_EXTERNAL: "{str(model.instr_external).lower()}"\n'
+        f'    DATA_EXTERNAL: "{str(model.data_external).lower()}"\n'
         "\n"
         "act:\n"
         f"{jobs_line}"
@@ -453,9 +453,9 @@ def write_board(root: Path, out: Path, name: str, ext: set[str], jobs: int | Non
         write_board_target(rb, name, ext, ram, f"{tgt}-ram", _relative(ram, root), ram_variant=True)
         ram_lines = (
             "  # tests that rewrite their own code run from the variant, with the body in the SDRAM\n"
-            "  ram_tests: [Zifencei-fence.i-00]\n"
-            f"  ram_target_config: {_relative(ram / 'test_config.yaml', root)}\n"
-            '  ram_extensions: "Zifencei"\n'
+            "  data_tests: [Zifencei-fence.i-00]\n"
+            f"  data_target_config: {_relative(ram / 'test_config.yaml', root)}\n"
+            '  data_extensions: "Zifencei"\n'
         )
     jobs_line = f"  jobs: {jobs}\n" if jobs is not None else ""
     base = rb / "config.platform-de0-cv.yaml"

@@ -48,11 +48,11 @@ async def test_program(dut) -> None:
         await RisingEdge(dut.i_clk)
         cycles_used += 1
 
-        if dut.o_ram_wren.value != 1 or dut.o_ram_en.value != 1:
+        if dut.o_dmem_wren.value != 1 or dut.o_dmem_en.value != 1:
             continue
 
-        addr = int(dut.o_ram_addr.value)
-        data = int(dut.o_ram_wdata.value)
+        addr = int(dut.o_dmem_addr.value)
+        data = int(dut.o_dmem_wdata.value)
 
         if addr == CONSOLE_ADDR:
             byte = data & 0xFF

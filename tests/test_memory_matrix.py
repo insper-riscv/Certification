@@ -19,7 +19,7 @@ def test_sixteen_models_four_accepted() -> None:
     accepted = [m for m in models if not memory_models.problems(m, set())]
     assert len(models) == 16
     assert len(accepted) == 4
-    assert all(m.icache == m.rom_external and m.dcache == m.ram_external for m in accepted)
+    assert all(m.icache == m.instr_external and m.dcache == m.data_external for m in accepted)
 
 
 def test_zifencei_needs_both_memories_external() -> None:
@@ -33,9 +33,9 @@ def test_spec_round_trip() -> None:
     for model in memory_models.all_models():
         assert memory_models.parse(model.spec) == model
     with pytest.raises(ValueError):
-        memory_models.parse("rom=int,ram=int")
+        memory_models.parse("instr=int,data=int")
     with pytest.raises(ValueError):
-        memory_models.parse("rom=int,ram=int,icache=on,dcache=maybe")
+        memory_models.parse("instr=int,data=int,icache=on,dcache=maybe")
 
 
 def test_minimal_matrix_has_63_jobs() -> None:

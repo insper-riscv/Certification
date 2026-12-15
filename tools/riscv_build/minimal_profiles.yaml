@@ -4,7 +4,7 @@
 # certified on every memory model that the modular top accepts (memory_models.py) and that the profile can use.
 #
 # `extensions` lists what the profile adds to the base of its name (I for rv32i, E for rv32e). Zihintntl and
-# Zihintpause are not in the matrix of the Core (Insper-RISC-V/Core/profiles/matrix.yaml), they are the `extras` of a
+# Zihintpause are not in the matrix of the Core (Insper-RISC-V/Platform/Core/profiles/matrix.yaml), they are the `extras` of a
 # platform, and are written here and only here; Zimop and Zicond are extras of the matrix before wave 2 and part of
 # it from then on, and the profiles below name them the same way in both cases. `tests` counts the ACT4 tests whose
 # REQUIRED_EXTENSIONS the profile covers (the ones of the extensions below it included).
