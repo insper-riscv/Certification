@@ -39,10 +39,12 @@ Os perfis de base RV32E (`rv32e*` e `rv32em*`) usam `isa.base: e`, o genérico `
 
 ```bash
 uv sync
-riscv-tools --config tools/riscv_build/config.profile-rv32im_zicsr.yaml certify
+uv run python tools/riscv_build/gen_profiles.py --profile rv32im \
+    --memory rom=int,ram=int,icache=off,dcache=off --out build/target
+riscv-tools --config build/target/config.yaml certify
 ```
 
-Para certificar um perfil em outro modelo de memória, a seção 4 da [matriz de certificação](matrix.md) gera o alvo em tempo de execução.
+As opções `--profile` e `--memory` estão na seção 4 da [matriz de certificação](matrix.md).
 
 A execução precisa do limite de pilha elevado, que o `certify` ajusta, e de cerca de 6 GiB de RAM por simulação. O resultado fica em `logs/certification/latest.log`.
 
