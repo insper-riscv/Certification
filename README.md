@@ -26,7 +26,7 @@ Um **perfil** é uma base mais um conjunto de extensões, como `rv32im_zicntr`. 
 | `tools/riscv_build/act/sim/` | Topo VHDL simulado e testbenches cocotb |
 | `tests/` | Testes dos geradores, sem simulação |
 | `docs/` | Documentação em português e em inglês |
-| [`Insper-RISC-V`](https://github.com/insper-riscv/Insper-RISC-V) | Submódulo com o núcleo, as memórias e os periféricos |
+| [`Insper-RISC-V`](https://github.com/insper-riscv/Insper-RISC-V) | Submódulo com a plataforma (`Platform/`): o núcleo, as memórias e os periféricos |
 
 ### 1.3. Certificação no CI
 

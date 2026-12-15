@@ -26,7 +26,7 @@ A **profile** is a base plus a set of extensions, such as `rv32im_zicntr`. A **m
 | `tools/riscv_build/act/sim/` | Simulated VHDL top and cocotb testbenches |
 | `tests/` | Tests of the generators, with no simulation |
 | `docs/` | Documentation in Portuguese and English |
-| [`Insper-RISC-V`](https://github.com/insper-riscv/Insper-RISC-V) | Submodule with the core, the memories and the peripherals |
+| [`Insper-RISC-V`](https://github.com/insper-riscv/Insper-RISC-V) | Submodule with the platform (`Platform/`): the core, the memories and the peripherals |
 
 ### 1.3. Certification in CI
 
