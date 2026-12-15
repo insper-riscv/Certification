@@ -473,7 +473,9 @@ def make_notes(args: argparse.Namespace, when: datetime, title: str, results: li
         elfs = {elf for r in group for elf in r["results"]}
         lines.append(f"| `{name}` | {base_of(group[0])} | {', '.join(group[0]['extensions'])} | {len(group)} | {len(elfs)} |")
     lines += ["", "## 3. ELFs testados por módulo", "", *module_table(results)]
-    lines += ["", "## 4. Extensões declaradas sem ELF na base", "", "| Base | Declaradas no UDB sem ELF executado nesta base |", "| :--- | :--- |"]
+    lines += ["", "## 4. Extensões declaradas sem ELF na base", "",
+              ("Na base E rodam os testes que o ACT4 gera para RV32E, e na base I os que ele gera para RV32I. Um teste de "
+               "uma base não é copiado para a outra, porque os de I podem usar os registradores `x16` a `x31`, que o E não tem."), "", "| Base | Declaradas no UDB sem ELF executado nesta base |", "| :--- | :--- |"]
     for base, rows in scope_rows(results).items():
         untested = [name for name, own, _f, _s in rows if not own and name not in _NOT_A_MODULE]
         lines.append(f"| RV32{base} | {', '.join(untested) or 'nenhuma'} |")

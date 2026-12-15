@@ -67,6 +67,8 @@ O teste `Zifencei-fence.i-00` reescreve o próprio código, então o corpo dele 
 | `rv32em_full_zifencei` | M, Zicclsm, Zicntr, Zihpm, Zifencei, Zimop, Zicond, Zihintntl, Zihintpause | todas as pastas da base juntas | 51 | 1 |
 <!-- /gen -->
 
+Na base E rodam os testes que o ACT4 gera para RV32E (`tests/rv32e`), e na base I os que ele gera para RV32I (`tests/rv32i`). Um teste de uma base não é copiado para a outra, porque os de I podem usar os registradores `x16` a `x31`, que o E não tem. Por isso o `rv32em_full` roda os mesmos ELFs do `rv32em`, e as demais extensões que ele declara só têm teste na base I.
+
 A contagem de testes é a dos ELFs que o ACT4 gera para o perfil, isto é, a dos arquivos cujo `REQUIRED_EXTENSIONS` o perfil cobre, incluindo os das extensões que ele implica. Os perfis `rv32i_zicntr` e `rv32i_zihpm` incluem o Zicsr porque os contadores são CSRs. O Zmmul tem perfil próprio porque é a variante de RTL que multiplica sem dividir. Zihintntl e Zihintpause não fazem parte da matriz de perfis do Core; Zimop e Zicond fazem parte dela, e os perfis de referência os deixam de fora. As quatro são constantes do `config_pkg` da plataforma modular (`HAS_ZIMOP`, `HAS_ZICOND`, `HAS_ZIHINTNTL`, `HAS_ZIHINTPAUSE`), que o gerador liga conforme o conjunto de extensões do perfil.
 
 <!-- gen:total -->
