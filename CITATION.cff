@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "Se você usar este software, cite-o com os metadados abaixo. / If you use this software, please cite it using the metadata below."
 type: software
-title: "Certification: certificação ACT4 do núcleo RV32IM"
+title: "Certification: certificação ACT4 do núcleo RV32I/RV32E"
 abstract: >-
-  Certificação do núcleo RISC-V RV32IM com a suíte oficial ACT4
+  Certificação do núcleo RISC-V RV32I/RV32E com a suíte oficial ACT4
   (riscv-arch-test), executada em simulação cocotb/GHDL. Desenvolvido no
   Capstone do Insper, financiado pelo CTI Renato Archer.
 authors:

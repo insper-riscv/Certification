@@ -2,46 +2,88 @@
 
 🌐 [Português](../../pt-br/act4/release.md) · [English](release.md)
 
-## 1. What is published
+## 1. What the release is
 
-When a whole certification passes, the workflow publishes a GitHub release with the logs attached. The release is the record of the certification: the ACT4 tests and gems come from the image `ghcr.io/insper-riscv/ci-act4:latest`, all of the same ACT4 commit, and that commit is in the description. Nothing in the repository pins the version of the suite.
+The release is the record of a certification that passed as a whole, published on GitHub with a title, a description and the logs attached. The ACT4 tests and gems come from the image `ghcr.io/insper-riscv/ci-act4:latest`, all of the same ACT4 commit, and that commit is in the description. The release is published by the person who ran the certification, with the steps of section 2; the workflows of this repository publish no releases.
 
-A run in which any pair (profile, memory model) fails publishes nothing.
+## 2. How to assemble and publish
 
-## 2. When the release is published
+The commands run at the root of the repository, inside the `ci-act4` image.
 
-| Trigger | Workflow | What is certified | Title of the release |
-| :--- | :--- | :--- | :--- |
-| Push to `main` | `certification` | The whole minimal matrix. If a pull request already certified the same tree, its result is reused. | The combination that was validated, for example `RV32 I/E M, Zmmul, Zicclsm, Zihintntl` |
-| Manual | `certification` | The whole minimal matrix | Date and time in UTC, `YYYY-MM-DD HH:MM UTC, matrix` |
-| Manual | `certification-profiles` | The exhaustive matrix, chosen at the dispatch, with the key `CERTIFICATION_RUN_SECRET` | Date and time in UTC, `matrix` |
-| Manual | `certification-profile` | One profile and one memory model | Date and time in UTC, `profile <name>` |
+1. For each (profile, memory model) pair, generate the target, certify and collect the result into its own subfolder of `results/`. RV32E base profiles need `sh tools/riscv_build/install_udb_overlay.sh` first.
 
-The tag is unique, in the format `cert-YYYYMMDD-HHMMSS-<7 of the commit>`, because several certifications can have the same title.
+```bash
+uv run python tools/riscv_build/gen_profiles.py --profile rv32im \
+    --memory rom=int,ram=int,icache=off,dcache=off --out build/target
+riscv-tools --config build/target/config.yaml certify
+uv run python tools/riscv_build/act_result.py collect --profile rv32im \
+    --memory rom=int,ram=int,icache=off,dcache=off --out results/rv32im
+```
 
-## 3. What the description holds
+2. Assemble the title, the description, the tag and the logs in `release/`, which must be empty or not exist. `--run-url` is the `https` address of the record of the run. `--kind profile` accepts a single result; with several pairs, use `--kind matrix`.
+
+```bash
+uv run python tools/riscv_build/release_notes.py --results results --out release \
+    --mode manual --kind profile \
+    --cert-commit "$(git rev-parse HEAD)" \
+    --riscv-commit "$(git -C Insper-RISC-V rev-parse HEAD)" \
+    --datetime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    --run-url https://github.com/insper-riscv/Certification
+```
+
+3. Publish the release.
+
+```bash
+mapfile -t logs < release/attachments.txt
+gh release create "$(cat release/tag.txt)" "${logs[@]}" \
+    --target "$(git rev-parse HEAD)" --title "$(cat release/title.txt)" \
+    --notes-file release/notes.md --latest=false
+```
+
+## 3. Title and tag
+
+| Options | Title of the release |
+| :--- | :--- |
+| `--mode auto` | The combination that was validated, for example `RV32 I/E M, Zmmul, Zicclsm, Zihintntl` |
+| `--mode manual --kind matrix` | Date and time in UTC, `YYYY-MM-DD HH:MM UTC, matriz` |
+| `--mode manual --kind profile` | Date and time in UTC, `YYYY-MM-DD HH:MM UTC, perfil <name>` |
+
+The tag is unique, in the format `cert-YYYYMMDD-HHMMSS-<7 of the commit>`, because several certifications can have the same title. In the automatic title, the I or E base enters if at least one profile of it passed, and the modules enter in canonical order.
+
+## 4. What the description holds
 
 | Item | Content |
 | :--- | :--- |
-| Profiles | Every profile tested in the matrix, or the single profile of a one-profile manual run |
-| ELFs per module | How many ELFs passed in each module (I, E, M, Zmmul, Zicsr, Zicntr, Zihpm, Zicclsm, Zifencei, Zimop, Zicond, Zihintntl, Zihintpause) |
-| Memory | For each profile, the model used: ROM and RAM inside or outside the chip and whether there are instruction and data caches |
+| Profiles | The collected profiles, with the base, the extensions, the number of memory models and of ELFs |
+| ELFs per module | How many ELFs passed in each ACT4 test folder |
+| Memory | For each pair, ROM and RAM inside or outside the chip and the instruction and data caches |
 | Versions | The ACT4 commit of the image, the Insper-RISC-V commit and the Certification commit |
-| Run | The address of the run that produced the result, and of the reused run when there was reuse |
+| Run | The address given in `--run-url`, and the one of `--reused-from` when passed |
 
-The automatic title lists only what was actually validated: the I or E base enters if at least one profile of it passed, and the modules enter in canonical order.
+## 5. The attached logs
 
-## 4. The attached logs
+Each profile has a file `logs-<profile>.tar.gz` with the `latest.log`, the `test_list.md`, the `config.yaml` and the `result.json` of each memory model. Each attachment is under 2 GiB.
 
-Each profile has a file `logs-<profile>.tar.gz` with the `latest.log` of the certification and the verdict of each ELF. Each attachment is under 2 GiB.
+## 6. What blocks the release
 
-## 5. How the result of a pull request is reused
+`release_notes.py` ends with an error and writes nothing in any of these cases.
 
-The pull request runs the minimal matrix and, when it passes, uploads the artifact `ci-pass-act4-<key>` with the results. The key comes from the action `ci-plan` of Infra and includes the digest of the `ci-act4` image, so a new image, with another ACT4 commit, never reuses the result of an old one. On a push to `main`, if the key is the same, the job `act4` is skipped and the job `release` assembles the release from that result.
+| Case | Condition |
+| :--- | :--- |
+| Failure | An ELF did not pass |
+| No verdict | A job has no result per ELF |
+| Repetition | The same pair appears twice |
+| Incomplete matrix | With `--matrix`, a planned pair is missing or an extra one is present |
+| Different versions | The jobs ran with different ACT4 commits |
 
-## 6. Coverage
+## 7. Coverage
 
-The job `plan` fails when the union of the ELFs of the planned profiles differs from the set of ELFs that ACT4 generates for the extensions of the core in the I and E bases, or when `matrix.md` does not hold the numbers of the matrix. The numbers of `matrix.md` are generated by `tools/riscv_build/act_docs.py`.
+The two commands below check the minimal matrix before a complete certification. The first one, inside the `ci-act4` image, fails when the union of the ELFs of the minimal profiles differs from the set that ACT4 generates for the extensions of the core in the I and E bases. The second one fails when the numbers of the [certification matrix](matrix.md) differ from the computed ones.
+
+```bash
+uv run python tools/riscv_build/act_inventory.py check
+uv run python tools/riscv_build/act_docs.py check
+```
 
 ---
 
