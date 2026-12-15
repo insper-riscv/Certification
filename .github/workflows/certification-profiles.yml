@@ -32,13 +32,13 @@ on:
         type: choice
         options:
           - all
-          - rom=int,ram=int,icache=off,dcache=off
-          - rom=int,ram=ext,icache=off,dcache=on
-          - rom=ext,ram=int,icache=on,dcache=off
-          - rom=ext,ram=ext,icache=on,dcache=on
+          - instr=int,data=int,icache=off,dcache=off
+          - instr=int,data=ext,icache=off,dcache=on
+          - instr=ext,data=int,icache=on,dcache=off
+          - instr=ext,data=ext,icache=on,dcache=on
         default: all
       only:
-        description: "Regular expression over <profile>/<memory model>, for example 'zicntr/rom-ext'; empty runs every pair"
+        description: "Regular expression over <profile>/<memory model>, for example 'zicntr/instr-ext'; empty runs every pair"
         required: false
         default: ""
 
@@ -92,7 +92,7 @@ jobs:
           [ "$JOBS" -le 64 ] || { echo "::error::jobs must be a number from 0 to 64"; exit 1; }
           printf '%s' "$MAX_PARALLEL" | grep -Eq '^[0-9]{1,2}$' || { echo "::error::max-parallel must be a number from 1 to 10"; exit 1; }
           { [ "$MAX_PARALLEL" -ge 1 ] && [ "$MAX_PARALLEL" -le 10 ]; } || { echo "::error::max-parallel must be a number from 1 to 10"; exit 1; }
-          printf '%s' "$MEMORY" | grep -Eq '^(all|rom=(int|ext),ram=(int|ext),icache=(on|off),dcache=(on|off))$' || { echo "::error::memory is not a valid model"; exit 1; }
+          printf '%s' "$MEMORY" | grep -Eq '^(all|instr=(int|ext),data=(int|ext),icache=(on|off),dcache=(on|off))$' || { echo "::error::memory is not a valid model"; exit 1; }
           printf '%s' "$ONLY" | grep -Eq '^[A-Za-z0-9_|^$.*+?()/-]{0,200}$' || { echo "::error::only holds characters outside the allowed set"; exit 1; }
           echo "jobs=$JOBS" >> "$GITHUB_OUTPUT"
           echo "max_parallel=$MAX_PARALLEL" >> "$GITHUB_OUTPUT"
