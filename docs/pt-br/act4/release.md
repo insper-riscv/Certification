@@ -14,10 +14,10 @@ Os comandos rodam na raiz do repositório, dentro da imagem `ci-act4`.
 
 ```bash
 uv run python tools/riscv_build/gen_profiles.py --profile rv32im \
-    --memory rom=int,ram=int,icache=off,dcache=off --out build/target
+    --memory instr=int,data=int,icache=off,dcache=off --out build/target
 riscv-tools --config build/target/config.yaml certify
 uv run python tools/riscv_build/act_result.py collect --profile rv32im \
-    --memory rom=int,ram=int,icache=off,dcache=off --out results/rv32im
+    --memory instr=int,data=int,icache=off,dcache=off --out results/rv32im
 ```
 
 2. Monte o título, a descrição, a tag e os logs em `release/`, que precisa estar vazia ou não existir. O `--run-url` é o endereço `https` do registro da execução. O `--kind profile` aceita um só resultado; com vários pares, use `--kind matrix`.
@@ -56,7 +56,7 @@ A tag é única, no formato `cert-AAAAMMDD-HHMMSS-<7 do commit>`, porque várias
 | :--- | :--- |
 | Perfis | Os perfis recolhidos, com a base, as extensões, a quantidade de modelos de memória e de ELFs |
 | ELFs por módulo | Quantos ELFs passaram em cada pasta de testes do ACT4 |
-| Memória | Para cada par, ROM e RAM internas ou externas e as caches de instruções e de dados |
+| Memória | Para cada par, as memórias de instruções e de dados internas ou externas e as caches de instruções e de dados |
 | Versões | O commit do ACT4 da imagem, o commit do Insper-RISC-V e o commit da Certification |
 | Run | O endereço dado em `--run-url`, e o de `--reused-from` quando informado |
 

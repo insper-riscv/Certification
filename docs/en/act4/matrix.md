@@ -4,7 +4,7 @@
 
 ## 1. What the matrix crosses
 
-Each certification job is a (profile, memory model) pair. The profile is a set of extensions of the core, such as `rv32im_zicntr`. The memory model says where the ROM and the RAM of the modular simulation platform sit and which caches exist. The ACT4 target of the pair (UDB, Sail configuration, `test_config.yaml`, linker and the `certify` config) is generated at run time and never versioned; the 150 versioned `config.profile-*.yaml`, `config.flash-*.yaml` and `config.flash-ram-*.yaml` of `tools/riscv_build` remain what the generators write, and the CI checks that generation reproduces what is committed.
+Each certification job is a (profile, memory model) pair. The profile is a set of extensions of the core, such as `rv32im_zicntr`. The memory model says where the instruction memory and the data memory of the modular simulation platform sit and which caches exist. The ACT4 target of the pair (UDB, Sail configuration, `test_config.yaml`, linker and the `certify` config) is generated at run time and never versioned; the 150 versioned `config.profile-*.yaml`, `config.flash-*.yaml` and `config.flash-ram-*.yaml` of `tools/riscv_build` remain what the generators write, and the CI checks that generation reproduces what is committed.
 
 ## 2. The 16 models and the 4 the top accepts
 
@@ -12,33 +12,33 @@ The choice has four axes, in the `--memory` syntax of `riscv-tools`.
 
 | Axis | Values |
 | :--- | :--- |
-| `rom` | `int` (inside the chip) or `ext` (simulated FLASH chip) |
-| `ram` | `int` or `ext` (simulated RAM chip) |
+| `instr` | `int` (inside the chip) or `ext` (simulated FLASH chip) |
+| `data` | `int` or `ext` (simulated RAM chip) |
 | `icache` | `on` or `off` |
 | `dcache` | `on` or `off` |
 
-They give $2^4 = 16$ combinations. The `modular_sim_top` of Insper-RISC-V builds the instruction cache when the ROM is external and the data cache when the RAM is external, and the simulated top, `act_modular_top`, does not expose its `has_icache` and `has_dcache` generics. A cache therefore exists if, and only if, the memory it serves is external:
+They give $2^4 = 16$ combinations. The `modular_sim_top` of Insper-RISC-V instantiates the instruction cache only in the external instruction memory branch and the data cache only in the external data memory branch, and does not declare generics for the caches. A cache therefore exists if, and only if, the memory it serves is external:
 
-$$\text{icache} \iff \text{rom} = \text{ext}, \qquad \text{dcache} \iff \text{ram} = \text{ext}$$
+$$\text{icache} \iff \text{instr} = \text{ext}, \qquad \text{dcache} \iff \text{data} = \text{ext}$$
 
-That leaves 4 accepted combinations, the architectures `A` (internal ROM and RAM), `B` (internal ROM and external RAM with a data cache), `C` (external ROM with an instruction cache and internal RAM) and `D` (both external, with both caches); they are the `integrated`, `external-data`, `external-instruction` and `external` models of the top. GHDL confirms it: elaborating `act_modular_top` with `ROM_EXTERNAL` and `RAM_EXTERNAL` in the four values reaches the loading of the memory images; asking for `HAS_ICACHE` or `HAS_DCACHE` ends with `cannot find in top entity generic`.
+That leaves 4 accepted combinations, the architectures `A` (internal instruction and data memories), `B` (internal instruction memory and external data memory with a data cache), `C` (external instruction memory with an instruction cache and internal data memory) and `D` (both external, with both caches); they are the `integrated`, `external-data`, `external-instruction` and `external` models of the top. GHDL confirms it: elaborating `act_modular_top` with `INSTR_EXTERNAL` and `DATA_EXTERNAL` in the four values reaches the loading of the memory images; asking for `mem_l1i` or `mem_l1d` ends with `cannot find in top entity generic`.
 
-| `rom` | `ram` | `icache` | `dcache` | Accepted | Reason |
+| `instr` | `data` | `icache` | `dcache` | Accepted | Reason |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `int` | `int` | `off` | `off` | yes | Integrated model: both memories answer without wait, and the testbench watches the RAM write bus. |
-| `int` | `ext` | `off` | `on` | yes | External data: the data cache sits between the core and the RAM chip, and the testbench reads `tohost` from the chip through the debug port. |
+| `int` | `int` | `off` | `off` | yes | Integrated model: both memories answer without wait, and the testbench watches the data memory write bus. |
+| `int` | `ext` | `off` | `on` | yes | External data: the data cache sits between the core and the data memory chip, and the testbench reads `tohost` from the chip through the debug port. |
 | `ext` | `int` | `on` | `off` | yes | External instructions: the instruction cache sits between the core and the FLASH chip. |
 | `ext` | `ext` | `on` | `on` | yes | External model: both caches, one router per cache and an arbiter for the FLASH chip. |
-| `int` | any | `on` | any | no | The instruction cache does not exist over an internal ROM. |
-| any | `int` | any | `on` | no | The data cache does not exist over an internal RAM. |
+| `int` | any | `on` | any | no | The instruction cache does not exist over an internal instruction memory. |
+| any | `int` | any | `on` | no | The data cache does not exist over an internal data memory. |
 | `ext` | any | `off` | any | no | The FLASH chip speaks the line protocol of the cache, and `act_modular_top` has no generic to remove it. |
-| any | `ext` | any | `off` | no | The RAM chip speaks the line protocol of the cache, and `act_modular_top` has no generic to remove it. |
+| any | `ext` | any | `off` | no | The data memory chip speaks the line protocol of the cache, and `act_modular_top` has no generic to remove it. |
 
 The generation command (section 4) rejects each of the 12 refused combinations and states the reason. A cache over an internal memory only adds latency and blocking, because the memory already answers without wait; that combination is valid for `riscv-tools`, but no simulation top builds it.
 
 ### 2.1. The Zifencei restriction
 
-The `Zifencei-fence.i-00` test rewrites its own code, so its body runs from the RAM. The instruction fetch only reaches the RAM through the instruction cache, and the write only reaches it through the data cache. A profile with Zifencei therefore runs only on the model with both memories external and both caches. On the other three models the pair is refused.
+The `Zifencei-fence.i-00` test rewrites its own code, so its body runs from the data memory. The instruction fetch only reaches it through the instruction cache, and the write only reaches it through the data cache. A profile with Zifencei therefore runs only on the model with both memories external and both caches. On the other three models the pair is refused.
 
 ## 3. Minimal profiles
 
@@ -69,7 +69,7 @@ The `Zifencei-fence.i-00` test rewrites its own code, so its body runs from the 
 
 Base E runs the tests that ACT4 generates for RV32E (`tests/rv32e`), and base I runs those it generates for RV32I (`tests/rv32i`). A test of one base is not copied to the other, because the I tests may use registers `x16` to `x31`, which E does not have. That is why `rv32em_full` runs the same ELFs as `rv32em`, and the other extensions it declares are only tested on base I.
 
-The test count is the number of ELFs that ACT4 generates for the profile, that is, the number of files whose `REQUIRED_EXTENSIONS` the profile covers, including those of the extensions it implies. The `rv32i_zicntr` and `rv32i_zihpm` profiles include Zicsr because the counters are CSRs. Zmmul has its own profile because it is the RTL variant that multiplies without dividing. Zihintntl and Zihintpause are not part of the profile matrix of the Core; Zimop and Zicond are part of it, and the reference profiles leave them out. The four are constants of the `config_pkg` of the modular platform (`HAS_ZIMOP`, `HAS_ZICOND`, `HAS_ZIHINTNTL`, `HAS_ZIHINTPAUSE`), which the generator turns on according to the extension set of the profile.
+The test count is the number of ELFs that ACT4 generates for the profile, that is, the number of files whose `REQUIRED_EXTENSIONS` the profile covers, including those of the extensions it implies. The `rv32i_zicntr` and `rv32i_zihpm` profiles include Zicsr because the counters are CSRs. Zmmul has its own profile because it is the RTL variant that multiplies without dividing. Zihintntl and Zihintpause are not part of the profile matrix of the Core, while Zimop and Zicond are part of it; the core turns them on through constants of the `config_pkg` (`ISA_ZIMOP`, `ISA_ZICOND`, `ISA_ZIHINTNTL`, `ISA_ZIHINTPAUSE`), and the generator accepts them in the extension set of a profile.
 
 <!-- gen:total -->
 The `rv32i_zifencei`, `rv32im_full_zifencei` and `rv32em_full_zifencei` profiles run on one model each (section 2.1); the other 15 run on all 4. The total of the automatic workflow is therefore:
@@ -82,7 +82,7 @@ $$15 \times 4 + 3 \times 1 = 63 \text{ jobs}$$
 ```bash
 uv run python tools/riscv_build/gen_profiles.py \
     --profile rv32i_zimop \
-    --memory rom=ext,ram=int,icache=on,dcache=off \
+    --memory instr=ext,data=int,icache=on,dcache=off \
     --out build/target --jobs 4
 riscv-tools --config build/target/config.yaml certify
 ```
@@ -96,12 +96,12 @@ riscv-tools --config build/target/config.yaml certify
 
 The target of a profile (UDB, `sail.json`, `test_config.yaml` and linker) does not depend on the memory model, because the map is the same on the four models. What changes is `config.yaml`.
 
-| RAM model | Images | Testbench |
+| Data memory model | Images | Testbench |
 | :--- | :--- | :--- |
-| `int` | Three images: BOOT_MEMORY, ROM and RAM | `test_act.py`, which watches the RAM write bus of the core |
-| `ext` | FLASH image and RAM chip image (`flash_base` and `sdram_base`) | `test_act_sdram.py`, which reads `tohost` from the chip through the debug port |
+| `int` | Three images: BOOT_MEMORY, instruction memory and data memory | `test_act.py`, which watches the data memory write bus of the core |
+| `ext` | Instruction image and data image (`flash_base` and `sdram_base`) | `test_act_sdram.py`, which reads `tohost` from the chip through the debug port |
 
-The `ROM_EXTERNAL` and `RAM_EXTERNAL` generics of `act_modular_top` follow the model. A profile with Zifencei also gets the `-ram` target, with the body of the test in the RAM, and `config.yaml` declares it in `ram_tests`. RV32E profiles need the UDB overlay (`sh tools/riscv_build/install_udb_overlay.sh`) before `certify`.
+The `INSTR_EXTERNAL` and `DATA_EXTERNAL` generics of `act_modular_top` follow the model. A profile with Zifencei also gets the `-ram` target, with the body of the test in the data memory, and `config.yaml` declares it in `data_tests`. RV32E profiles need the UDB overlay (`sh tools/riscv_build/install_udb_overlay.sh`) before `certify`.
 
 `tools/riscv_build/act_matrix.py` builds and prints the matrix of the workflows, with the pairs left out and the reason of each.
 
