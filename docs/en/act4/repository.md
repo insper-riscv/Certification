@@ -46,7 +46,7 @@ None of these files is edited by hand, except `config.yaml`.
 | `act_docs.py` | Computes the numbers of the [certification matrix](matrix.md) |
 | `act_inventory.py` | Checks the coverage of the ACT4 ELFs |
 | `act_result.py` and `release_notes.py` | Build the result and the release notes |
-| `install_udb_overlay.sh` | Installs `act/udb-overlay/` in the image |
+| `install_udb_overlay.sh` | Installs `act/udb-overlay/` in the `riscv-udb` package of ACT4 |
 
 The `tests/` folder, at the root, tests the generators, the memory models, the matrix and the release notes with `uv run pytest tests`.
 
@@ -56,12 +56,12 @@ The `ghcr.io/insper-riscv/ci-act4:latest` image, from the [Infra](https://github
 
 | Item | Detail |
 | :--- | :--- |
-| Tools | RISC-V GCC, Spike, Sail, GHDL, uv, Ruby with Bundler and the UDB gems |
+| Tools | RISC-V GCC, Spike, Sail, GHDL, uv and the `riscv-udb` Python package of the UDB |
 | ACT4 | Checkout in `/opt/riscv-foundation/act4/riscv-arch-test` |
 | ACT4 version | Commit recorded in `/opt/riscv-foundation/act4/.tag` |
 | Update | Daily, to the latest ACT4 commit with a green CI |
 
-The tests and the gems are always of the same ACT4 commit. This repository pins no version of the suite and keeps no copy of it.
+The tests and `riscv-udb` are always of the same ACT4 commit. This repository pins no version of the suite and keeps no copy of it.
 
 ## 3. Submodule
 
