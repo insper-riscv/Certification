@@ -144,7 +144,7 @@ jobs:
     # ACT4 tests run entirely under cocotb/GHDL, never on the FPGA, in the ci-act4
     # image: it carries the RISC-V GCC, the Sail model that is ACT4's reference, and Ruby, Bundler and the UDB
     # gems of the ACT4 commit this repository pins. The VHDL is the one of the Insper-RISC-V submodule.
-    # It runs on the self-hosted runners labeled cert (one per workstation, one job at a time) unless the
+    # It runs on the self-hosted runners labeled cert unless the
     # organization variable RUNNERS_CERT is "hosted" or the pull request comes from a fork (a fork never reaches
     # a self-hosted runner).
     name: "Certification: ACT4 (${{ matrix.profile }} / ${{ matrix.slug }})"
@@ -154,8 +154,8 @@ jobs:
       image: ghcr.io/insper-riscv/ci-act4:latest
     strategy:
       fail-fast: false
-      # Only 4 runners carry the label cert (one per workstation, one job at a time): more would only queue.
-      max-parallel: 4
+      # max-parallel limits only the GitHub-hosted runners; on the self-hosted ones the matrix has no limit.
+      max-parallel: ${{ (vars.RUNNERS_CERT == 'hosted' || github.event.pull_request.head.repo.fork) && 4 || 256 }}
       matrix:
         include: ${{ fromJSON(needs.reuse.outputs.matrix) }}
 
