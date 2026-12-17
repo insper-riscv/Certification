@@ -21,7 +21,7 @@ Eles dão $2^4 = 16$ combinações. O topo `modular_sim_top` do Insper-RISC-V in
 
 $$\text{icache} \iff \text{instr} = \text{ext}, \qquad \text{dcache} \iff \text{data} = \text{ext}$$
 
-Sobram 4 combinações aceitas, as arquiteturas `A` (memórias de instruções e de dados internas), `B` (memória de instruções interna e de dados externa, com cache de dados), `C` (memória de instruções externa, com cache de instruções, e de dados interna) e `D` (as duas externas, com as duas caches); são os modelos `integrated`, `external-data`, `external-instruction` e `external` do topo. O GHDL confirma: ao elaborar `act_modular_top` com `INSTR_EXTERNAL` e `DATA_EXTERNAL` nos quatro valores, a elaboração chega à carga das imagens de memória; ao pedir `mem_l1i` ou `mem_l1d`, ela termina com `cannot find in top entity generic`.
+Sobram 4 combinações aceitas, as arquiteturas `A` (memórias de instruções e de dados internas), `B` (memória de instruções interna e de dados externa, com cache de dados), `C` (memória de instruções externa, com cache de instruções, e de dados interna) e `D` (as duas externas, com as duas caches); são os modelos `integrated`, `external-data`, `external-instruction` e `external` do topo. O GHDL confirma: ao elaborar `act_modular_top` com `INSTR_ON_BUS` e `DATA_ON_BUS` nos quatro valores, a elaboração chega à carga das imagens de memória; ao pedir `mem_l1i` ou `mem_l1d`, ela termina com `cannot find in top entity generic`.
 
 | `rom` | `ram` | `icache` | `dcache` | Aceita | Motivo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -101,7 +101,7 @@ O alvo de um perfil (UDB, `sail.json`, `test_config.yaml` e linker) não depende
 | `int` | Três imagens: BOOT_MEMORY, memória de instruções e memória de dados | `test_act.py`, que observa o barramento de escrita da memória de dados do núcleo |
 | `ext` | Imagem das instruções e imagem dos dados (`flash_base` e `sdram_base`) | `test_act_sdram.py`, que lê o `tohost` do chip pela porta de depuração |
 
-Os genéricos `INSTR_EXTERNAL` e `DATA_EXTERNAL` do `act_modular_top` acompanham o modelo. Um perfil com Zifencei ganha também o alvo `-ram`, com o corpo do teste na memória de dados, e o `config.yaml` o declara em `data_tests`. Os perfis de base RV32E precisam do overlay do UDB (`sh tools/riscv_build/install_udb_overlay.sh`) antes do `certify`.
+Os genéricos `INSTR_ON_BUS` e `DATA_ON_BUS` do `act_modular_top` acompanham o modelo. Um perfil com Zifencei ganha também o alvo `-ram`, com o corpo do teste na memória de dados, e o `config.yaml` o declara em `data_tests`. Os perfis de base RV32E precisam do overlay do UDB (`sh tools/riscv_build/install_udb_overlay.sh`) antes do `certify`.
 
 `tools/riscv_build/act_matrix.py` monta e imprime a matriz dos workflows, com os pares deixados de fora e o motivo de cada um.
 
