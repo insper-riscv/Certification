@@ -24,7 +24,7 @@ on:
         required: false
         default: "2"
       max-parallel:
-        description: "How many simulated jobs run at the same time (1 to 10; only 4 self-hosted runners carry the label cert, so more than 4 only queue)"
+        description: "How many simulated jobs run at the same time on GitHub-hosted runners (1 to 10); the self-hosted runners have no limit"
         required: false
         default: "4"
       memory:
@@ -130,7 +130,7 @@ jobs:
     # GCC, the Sail model that is ACT4's reference, and Ruby, Bundler and the UDB gems of the ACT4 commit this
     # repository pins. The VHDL is the one of the Insper-RISC-V submodule.
     name: "Certification: ACT4 (${{ matrix.profile }} / ${{ matrix.slug }})"
-    # Self-hosted runners labeled cert (one per workstation, one job at a time) unless the organization variable
+    # Self-hosted runners labeled cert unless the organization variable
     # RUNNERS_CERT is "hosted" or the pull request comes from a fork.
     runs-on: ${{ (vars.RUNNERS_CERT == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-26.04' || fromJSON('["self-hosted","cert"]') }}
     timeout-minutes: 120
@@ -138,7 +138,7 @@ jobs:
       image: ghcr.io/insper-riscv/ci-act4:latest
     strategy:
       fail-fast: false
-      max-parallel: ${{ fromJSON(needs.plan.outputs.max_parallel) }}
+      max-parallel: ${{ (vars.RUNNERS_CERT == 'hosted' || github.event.pull_request.head.repo.fork) && fromJSON(needs.plan.outputs.max_parallel) || 256 }}
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
 
