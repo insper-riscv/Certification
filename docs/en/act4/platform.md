@@ -33,7 +33,7 @@ The three HTIF words sit at the end of the data memory, at `0x001FFFE0` (`tohost
 
 The targets in `act/profile-*/` (120), `act/flash-*/` (60) and `act/flash-ram-*/` (30) and the `config.profile-*.yaml` (60), `config.flash-*.yaml` (60) and `config.flash-ram-*.yaml` (30) are versioned; the generators only rewrite them when the matrix of the Core or the generator changes. Only `build/target/` is created at run time and not versioned.
 
-The RV32E base profiles (`rv32e*` and `rv32em*`) use `isa.base: e`, the `RVE` generic and the `ilp32e` ABI. The published UDB does not declare the `E` extension, so the UDB of these profiles carries `arch_overlay: rv32e`, and `sh tools/riscv_build/install_udb_overlay.sh` installs the `tools/riscv_build/act/udb-overlay` folder with that extension into `ci-act4` before `certify`.
+The RV32E base profiles (`rv32e*` and `rv32em*`) use `isa.base: e`, the `RVE` generic and the `ilp32e` ABI. The published UDB does not declare the `E` extension, so the UDB of these profiles carries `arch_overlay: rv32e`, and `sh tools/riscv_build/install_udb_overlay.sh` copies the extension from the `tools/riscv_build/act/udb-overlay` folder into the data of the `riscv-udb` Python package that ACT4 uses in `ci-act4`, before `certify`, because ACT4 opens the UDB without receiving an overlay directory.
 
 ## 4. How to run a profile
 

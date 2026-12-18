@@ -4,7 +4,7 @@
 
 ## 1. O que é o release
 
-O release é o registro de uma certificação que passou inteira, publicado no GitHub com título, descrição e os logs anexados. Os testes e as gems do ACT4 vêm da imagem `ghcr.io/insper-riscv/ci-act4:latest`, todos do mesmo commit do ACT4, e esse commit vai na descrição. Quem publica o release é a pessoa que rodou a certificação, com os passos da seção 2; os workflows deste repositório não publicam releases.
+O release é o registro de uma certificação que passou inteira, publicado no GitHub com título, descrição e os logs anexados. Os testes e o pacote `riscv-udb` do ACT4 vêm da imagem `ghcr.io/insper-riscv/ci-act4:latest`, todos do mesmo commit do ACT4, e esse commit vai na descrição. Quem publica o release é a pessoa que rodou a certificação, com os passos da seção 2; os workflows deste repositório não publicam releases.
 
 ## 2. Como montar e publicar
 

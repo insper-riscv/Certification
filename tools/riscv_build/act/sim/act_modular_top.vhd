@@ -2,7 +2,7 @@
 -- Topo de simulação do ACT4: a plataforma modular com os nomes de porta dos testbenches
 --
 -- Envolve o modular_sim_top do Insper-RISC-V e dá a ele as portas que os testbenches desta
--- pasta (test_act.py e test_act_sdram.py) observam. Com instr_external e data_external falsos é o
+-- pasta (test_act.py e test_act_sdram.py) observam. Com instr_on_bus e data_on_bus falsos é o
 -- modelo integrated, e o testbench vê o barramento da memória de dados; com os dois verdadeiros é o
 -- modelo external, em que as memórias de instruções e de dados ficam atrás das caches e o testbench
 -- lê o tohost do chip de RAM pela porta de depuração. Os tamanhos são os da plataforma: as duas memórias
@@ -20,16 +20,16 @@ entity act_modular_top is
     instr_file    : string  := "default.hex";
     -- Imagem da memória de dados, a partir da sua base.
     data_file     : string  := "";
-    -- A memória de instruções fica atrás da sua cache.
-    instr_external : boolean := false;
-    -- A memória de dados fica atrás da sua cache.
-    data_external : boolean := false;
+    -- A memória de instruções fica fora do núcleo, alcançada pelo barramento.
+    instr_on_bus        : boolean := false;
+    -- A memória de dados fica fora do núcleo, alcançada pelo barramento.
+    data_on_bus         : boolean := false;
     -- Bordas até a primeira palavra do chip de FLASH.
-    flash_first_latency : natural := 24;
+    instr_first_latency : natural := 24;
     -- Bordas entre as palavras seguintes da mesma linha do chip de FLASH.
-    flash_next_latency  : natural := 4;
+    instr_next_latency  : natural := 4;
     -- Bordas entre o pedido e a conclusão de um acesso ao chip de RAM.
-    ext_ram_latency     : natural := 8
+    data_ext_latency    : natural := 8
   );
   port (
     -- Clock do núcleo.
@@ -62,11 +62,11 @@ begin
       boot_memory_file       => boot_memory_file,
       instr_file         => instr_file,
       data_file          => data_file,
-      instr_external     => instr_external,
-      data_external      => data_external,
-      flash_first_latency => flash_first_latency,
-      flash_next_latency  => flash_next_latency,
-      ext_ram_latency     => ext_ram_latency
+      instr_on_bus         => instr_on_bus,
+      data_on_bus          => data_on_bus,
+      instr_first_latency  => instr_first_latency,
+      instr_next_latency   => instr_next_latency,
+      data_ext_latency     => data_ext_latency
     )
     port map (
       i_clk           => i_clk,

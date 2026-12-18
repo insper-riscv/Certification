@@ -256,7 +256,7 @@ def run_check(root: Path, workers: int, act_dir: Path = ACT4_DIR) -> tuple[list[
         Os problemas, o resumo em Markdown e o inventário em formato JSON.
     """
     if any(is_e(name) for name, _ in minimal_profiles(root)):
-        # O UDB publicado não declara a extensão E; o overlay a instala no gem (idempotente).
+        # O UDB publicado não declara a extensão E; o overlay a instala no pacote riscv-udb (idempotente).
         subprocess.run(["sh", "tools/riscv_build/install_udb_overlay.sh"], cwd=root, check=True)
     planned = minimal_profiles(root)
     universe = full_extension_sets(root)

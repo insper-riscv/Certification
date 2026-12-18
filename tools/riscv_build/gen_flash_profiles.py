@@ -48,8 +48,8 @@ def sim_config(target: str, extensions: str, params: str, ram_variant: bool, rtg
         '    BOOT_MEMORY_FILE: "{hex_path}"\n'
         '    INSTR_FILE: "{hex_path}"\n'
         '    DATA_FILE: "{sdram_hex_path}"\n'
-        '    INSTR_EXTERNAL: "true"\n'
-        '    DATA_EXTERNAL: "true"\n'
+        '    INSTR_ON_BUS: "true"\n'
+        '    DATA_ON_BUS: "true"\n'
         f"{params}"
         "\n"
         "act:\n"

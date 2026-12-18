@@ -234,14 +234,14 @@ sim:
   parameters:
     BOOT_MEMORY_FILE: "{{boot_hex_path}}"
     INSTR_FILE: "{{hex_path}}"
-    DATA_FILE: "{{ram_hex_path}}"
+    DATA_FILE: "{{data_hex_path}}"
 
 act:
   # The checkout of ACT4 in the ci-act4 image: its tests, its gems and its make are of one commit, which every run records.
   vendor_dir: {ACT4_DIR}
   jobs: 0
   # Where the data region of the ELFs starts (the data memory) and the size of the boot memory.
-  ram_base: 0x100000
+  data_base: 0x100000
   boot_memory_bytes: 0x1000
 """
     )

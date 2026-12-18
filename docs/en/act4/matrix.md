@@ -21,7 +21,7 @@ They give $2^4 = 16$ combinations. The `modular_sim_top` of Insper-RISC-V instan
 
 $$\text{icache} \iff \text{instr} = \text{ext}, \qquad \text{dcache} \iff \text{data} = \text{ext}$$
 
-That leaves 4 accepted combinations, the architectures `A` (internal instruction and data memories), `B` (internal instruction memory and external data memory with a data cache), `C` (external instruction memory with an instruction cache and internal data memory) and `D` (both external, with both caches); they are the `integrated`, `external-data`, `external-instruction` and `external` models of the top. GHDL confirms it: elaborating `act_modular_top` with `INSTR_EXTERNAL` and `DATA_EXTERNAL` in the four values reaches the loading of the memory images; asking for `mem_l1i` or `mem_l1d` ends with `cannot find in top entity generic`.
+That leaves 4 accepted combinations, the architectures `A` (internal instruction and data memories), `B` (internal instruction memory and external data memory with a data cache), `C` (external instruction memory with an instruction cache and internal data memory) and `D` (both external, with both caches); they are the `integrated`, `external-data`, `external-instruction` and `external` models of the top. GHDL confirms it: elaborating `act_modular_top` with `INSTR_ON_BUS` and `DATA_ON_BUS` in the four values reaches the loading of the memory images; asking for `mem_l1i` or `mem_l1d` ends with `cannot find in top entity generic`.
 
 | `instr` | `data` | `icache` | `dcache` | Accepted | Reason |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -42,7 +42,7 @@ The `Zifencei-fence.i-00` test rewrites its own code, so its body runs from the 
 
 ## 3. Minimal profiles
 
-`tools/riscv_build/minimal_profiles.yaml` lists, for each ACT4 test folder that the core implements, the smallest profile whose extensions contain the `REQUIRED_EXTENSIONS` of the folder's tests, plus the profiles with everything together of each base. The folders come from the ACT4 checkout of the `ci-act4` image, the same commit as the UDB gems.
+`tools/riscv_build/minimal_profiles.yaml` lists, for each ACT4 test folder that the core implements, the smallest profile whose extensions contain the `REQUIRED_EXTENSIONS` of the folder's tests, plus the profiles with everything together of each base. The folders come from the ACT4 checkout of the `ci-act4` image, the same commit as the `riscv-udb` package.
 
 <!-- gen:table -->
 | Profile | Extensions added to the base | Test folder | Tests | Jobs |
@@ -101,7 +101,7 @@ The target of a profile (UDB, `sail.json`, `test_config.yaml` and linker) does n
 | `int` | Three images: BOOT_MEMORY, instruction memory and data memory | `test_act.py`, which watches the data memory write bus of the core |
 | `ext` | Instruction image and data image (`flash_base` and `sdram_base`) | `test_act_sdram.py`, which reads `tohost` from the chip through the debug port |
 
-The `INSTR_EXTERNAL` and `DATA_EXTERNAL` generics of `act_modular_top` follow the model. A profile with Zifencei also gets the `-ram` target, with the body of the test in the data memory, and `config.yaml` declares it in `data_tests`. RV32E profiles need the UDB overlay (`sh tools/riscv_build/install_udb_overlay.sh`) before `certify`.
+The `INSTR_ON_BUS` and `DATA_ON_BUS` generics of `act_modular_top` follow the model. A profile with Zifencei also gets the `-ram` target, with the body of the test in the data memory, and `config.yaml` declares it in `data_tests`. RV32E profiles need the UDB overlay (`sh tools/riscv_build/install_udb_overlay.sh`) before `certify`.
 
 `tools/riscv_build/act_matrix.py` builds and prints the matrix of the workflows, with the pairs left out and the reason of each.
 

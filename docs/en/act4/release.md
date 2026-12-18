@@ -4,7 +4,7 @@
 
 ## 1. What the release is
 
-The release is the record of a certification that passed as a whole, published on GitHub with a title, a description and the logs attached. The ACT4 tests and gems come from the image `ghcr.io/insper-riscv/ci-act4:latest`, all of the same ACT4 commit, and that commit is in the description. The release is published by the person who ran the certification, with the steps of section 2; the workflows of this repository publish no releases.
+The release is the record of a certification that passed as a whole, published on GitHub with a title, a description and the logs attached. The ACT4 tests and the `riscv-udb` package come from the image `ghcr.io/insper-riscv/ci-act4:latest`, all of the same ACT4 commit, and that commit is in the description. The release is published by the person who ran the certification, with the steps of section 2; the workflows of this repository publish no releases.
 
 ## 2. How to assemble and publish
 

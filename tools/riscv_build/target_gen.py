@@ -2,7 +2,7 @@
 
 O alvo de um perfil (UDB, `sail.json`, `test_config.yaml` e o linker) não depende do modelo de memória: o mapa
 é o mesmo (BOOT_MEMORY, ROM e RAM de 1 MB) e a ROM e a RAM só mudam de lugar dentro do chip simulado. O que muda
-com o modelo de memória é o config do `certify`: os genéricos `INSTR_EXTERNAL` e `DATA_EXTERNAL` e a forma das
+com o modelo de memória é o config do `certify`: os genéricos `INSTR_ON_BUS` e `DATA_ON_BUS` e a forma das
 imagens e do testbench. `gen_profiles.py` e `gen_flash_profiles.py` usam estas funções para os configs
 versionados, e `gen_profiles.py --profile P --memory Y --out DIR` para um alvo gerado em tempo de execução.
 """
@@ -368,8 +368,8 @@ def write_generated(root: Path, out: Path, name: str, ext: set[str], model: Memo
         f"{config_pkg}"
         "  parameters:\n"
         f"{images}"
-        f'    INSTR_EXTERNAL: "{str(model.instr_external).lower()}"\n'
-        f'    DATA_EXTERNAL: "{str(model.data_external).lower()}"\n'
+        f'    INSTR_ON_BUS: "{str(model.instr_external).lower()}"\n'
+        f'    DATA_ON_BUS: "{str(model.data_external).lower()}"\n'
         "\n"
         "act:\n"
         f"{jobs_line}"

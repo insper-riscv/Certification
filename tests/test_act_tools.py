@@ -142,3 +142,24 @@ def test_reference_profiles_drop_the_extensions_of_the_480_matrix(monkeypatch: p
     matrix = [("rv32i", set()), ("rv32im", {"M"}), ("rv32i_zimop", {"Zimop"}), ("rv32im_zicond_zicntr", {"M", "Zicond", "Zicntr"})]
     monkeypatch.setattr(profile_params, "variants", lambda _root: matrix)
     assert profile_params.reference_profiles(ROOT) == [("rv32i", set()), ("rv32im", {"M"})]
+
+
+def test_udb_overlay_goes_into_the_riscv_udb_package(tmp_path: Path) -> None:
+    """O script instala a extensão E nos dados do pacote riscv-udb que o `uv run` do ACT4 resolve."""
+    import os
+    import subprocess
+
+    root = Path(__file__).resolve().parents[1]
+    package = tmp_path / "site/riscv_udb"
+    (package / "_data/spec/std/isa/ext").mkdir(parents=True)
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    fake_uv = fake_bin / "uv"
+    fake_uv.write_text(f"#!/bin/sh\necho {package}\n")
+    fake_uv.chmod(0o755)
+    vendor = tmp_path / "vendor"
+    vendor.mkdir()
+    env = {**os.environ, "PATH": f"{fake_bin}:{os.environ['PATH']}", "ACT_VENDOR_DIR": str(vendor)}
+    subprocess.run(["sh", str(root / "tools/riscv_build/install_udb_overlay.sh")], cwd=root, env=env, check=True)
+    installed = package / "_data/spec/std/isa/ext/E.yaml"
+    assert installed.read_text() == (root / "tools/riscv_build/act/udb-overlay/ext/E.yaml").read_text()

@@ -122,7 +122,7 @@ sim:
     - Insper-RISC-V/Platform/Memory/src/cache/SoC/flash_arbiter.vhd
     - Insper-RISC-V/Platform/Memory/src/cache/SoC/mem_region_router.vhd
     - Insper-RISC-V/Platform/Memory/src/cache/SoC/ifetch_bridge.vhd
-    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/alu_ge_unsigned.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/timer/soc/alu_ge_unsigned.vhd
     - Insper-RISC-V/Platform/Peripherals/src/CLINT/soc/clint_consts.vhd
     - Insper-RISC-V/Platform/Peripherals/src/CLINT/soc/clint.vhd
     - Insper-RISC-V/Platform/Peripherals/src/PLIC/soc/plic_consts.vhd
@@ -130,10 +130,10 @@ sim:
     - Insper-RISC-V/Platform/Peripherals/src/PLIC/soc/plic_arbiter.vhd
     - Insper-RISC-V/Platform/Peripherals/src/PLIC/soc/plic.vhd
     - Insper-RISC-V/Platform/Common-Components/src/tristate_buffer_1bit.vhd
-    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/counter_overflow.vhd
-    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/clock_prescaler.vhd
-    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/timer_operation_decoder.vhd
-    - Insper-RISC-V/Platform/Peripherals/src/TIMER/soc/timer.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/timer/soc/counter_overflow.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/timer/soc/clock_prescaler.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/timer/soc/timer_operation_decoder.vhd
+    - Insper-RISC-V/Platform/Peripherals/src/timer/soc/timer.vhd
     - Insper-RISC-V/Platform/Common-Components/src/synchronizer.vhd
     - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_pads.vhd
     - Insper-RISC-V/Platform/Peripherals/src/GPIO/soc/gpio_pkg.vhd
@@ -174,12 +174,12 @@ sim:
   parameters:
     BOOT_MEMORY_FILE: "{boot_hex_path}"
     INSTR_FILE: "{hex_path}"
-    DATA_FILE: "{ram_hex_path}"
+    DATA_FILE: "{data_hex_path}"
 
 act:
   # The checkout of ACT4 in the ci-act4 image: its tests, its gems and its make are of one commit, which every run records.
   vendor_dir: /opt/riscv-foundation/act4/riscv-arch-test
   jobs: 0
   # Where the data region of the ELFs starts (the data memory) and the size of the boot memory.
-  ram_base: 0x100000
+  data_base: 0x100000
   boot_memory_bytes: 0x1000

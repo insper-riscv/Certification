@@ -38,7 +38,7 @@ def test_generated_target_follows_the_memory_model(tmp_path: Path) -> None:
     config = target_gen.write_generated(ROOT, tmp_path, "rv32im_zifencei", {"M", "Zifencei"}, model, 4)
     text = config.read_text()
     assert config == tmp_path / "config.yaml"
-    assert 'INSTR_EXTERNAL: "true"' in text and 'DATA_EXTERNAL: "true"' in text
+    assert 'INSTR_ON_BUS: "true"' in text and 'DATA_ON_BUS: "true"' in text
     assert "jobs: 4" in text and "sdram_base: 0x100000" in text
     assert "  config_pkg: |\n    -- config_pkg de rv32im_zifencei\n    constant RVE" in text and "ISA_M:" not in text
     assert (tmp_path / "act/rv32im_zifencei__instr-ext_data-ext_ic-on_dc-on/test_config.yaml").exists()
@@ -49,7 +49,7 @@ def test_generated_target_with_internal_memories_has_no_images(tmp_path: Path) -
     """Sem memória externa, o config não aponta imagens de SDRAM nem variante na memória de dados."""
     model = memory_models.parse("instr=int,data=int,icache=off,dcache=off")
     text = target_gen.write_generated(ROOT, tmp_path, "rv32i", set(), model, None).read_text()
-    assert 'INSTR_EXTERNAL: "false"' in text and "sdram_base" not in text and "data_tests" not in text
+    assert 'INSTR_ON_BUS: "false"' in text and "sdram_base" not in text and "data_tests" not in text
 
 
 def test_board_target_maps_flash_and_sdram(tmp_path: Path) -> None:
