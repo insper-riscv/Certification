@@ -14,7 +14,7 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, RisingEdge, Timer
 
-RAM_BASE = 0x00100000
+DATA_BASE = 0x00100000
 TOHOST_ADDR = 0x001FFFE0
 TOHOST_PASS = 1
 POLL_CYCLES = 200
@@ -22,8 +22,8 @@ TIMEOUT_CYCLES = 8_000_000
 
 
 async def read_word(dut, address: int) -> int:
-    """The 32-bit word at an address of the RAM chip model."""
-    dut.i_dbg_word_addr.value = (address - RAM_BASE) // 4
+    """The 32-bit word at an address of the data memory chip model."""
+    dut.i_dbg_word_addr.value = (address - DATA_BASE) // 4
     for _ in range(3):
         await RisingEdge(dut.i_clk_mem)
     await Timer(1, unit="ns")

@@ -22,10 +22,10 @@ def _fake_profile_config_pkg(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_a_switch_is_set_on_the_constant_with_the_value() -> None:
-    """A troca pelo nome novo alcança o anterior, e uma chave ausente é erro."""
-    generated = "constant HAS_M : boolean := false;\nconstant ISA_M : boolean := HAS_M;\n"
-    assert "constant HAS_M : boolean := true;" in target_gen.set_switch(generated, "ISA_M", True)
-    assert "constant ISA_M : boolean := HAS_M;" in target_gen.set_switch(generated, "ISA_M", True)
+    """A troca de uma chave que copia outra constante alcança a que tem o valor, e uma chave ausente é erro."""
+    generated = "constant M_SOURCE : boolean := false;\nconstant ISA_M : boolean := M_SOURCE;\n"
+    assert "constant M_SOURCE : boolean := true;" in target_gen.set_switch(generated, "ISA_M", True)
+    assert "constant ISA_M : boolean := M_SOURCE;" in target_gen.set_switch(generated, "ISA_M", True)
     handwritten = "constant ISA_M : boolean := false;\n"
     assert "constant ISA_M : boolean := true;" in target_gen.set_switch(handwritten, "ISA_M", True)
     with pytest.raises(ValueError, match="without the switch"):
