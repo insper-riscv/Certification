@@ -51,7 +51,7 @@ Inside the container, generate the target of the profile and run the certificati
 ```bash
 uv sync
 uv run python tools/riscv_build/gen_profiles.py --profile rv32i \
-    --memory rom=int,ram=int,icache=off,dcache=off --out build/target
+    --memory instr=int,data=int,icache=off,dcache=off --out build/target
 riscv-tools --config build/target/config.yaml certify
 ```
 
