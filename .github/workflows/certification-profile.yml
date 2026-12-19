@@ -1,7 +1,7 @@
 name: certification (ACT4, one profile and memory model)
 
-# Manual: certifies ONE profile on ONE memory model. The profile is a name of the matrix of the Core (for example
-# rv32im_zicclsm_zicntr_zihpm) or of tools/riscv_build/minimal_profiles.yaml (for example rv32i_zimop). The
+# Manual: certifies ONE profile on ONE memory model. The profile is the name of a run (for example
+# rv32im_full_zifencei or rv32i_zimop) of tools/riscv_build/certification.yaml. The
 # memory model is one of the four the modular top accepts, written in the --memory syntax of riscv-tools; a
 # profile that cannot use the model (Zifencei needs both memories external) is refused with the reason. The target
 # is generated at run time by tools/riscv_build/gen_profiles.py and nothing is committed. To certify every
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: "Name of the profile, for example rv32im_zicclsm_zicntr_zihpm or rv32i_zimop"
+        description: "Name of the profile, for example rv32im_full_zifencei or rv32i_zimop"
         required: true
       memory:
         description: "Memory model (--memory syntax of riscv-tools)"
@@ -43,7 +43,7 @@ jobs:
     name: "Certification: ACT4 (${{ inputs.profile }} / ${{ inputs.memory }})"
     # ACT4 tests run entirely under cocotb/GHDL, never on the FPGA, in the ci-act4 image.
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    timeout-minutes: 360
     container:
       image: ghcr.io/insper-riscv/ci-act4:latest
 
