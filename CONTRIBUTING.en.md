@@ -66,7 +66,7 @@ The CI runs the jobs below on every Pull Request.
 | `Certification: ACT4 (all)` | Passes when the jobs above passed and every pair passed or was reused |
 | `CI: Reuse` | Computes the key of each pair and takes out of the matrix the ones that already passed with the same key |
 
-The key of a pair is the hash of the `Platform` submodule, of `tools/`, of `pyproject.toml`, of `uv.lock` and of the workflow, and of the digest of the `ci-act4` image. A manual run never reuses a pass.
+The key of a pair is the hash of the `Platform` submodule, of `tools/`, of `pyproject.toml`, of `uv.lock` and of the workflow, and of the digest of the `ci-act4` image. A manual run never reuses a pass. Each ACT4 job has a limit of 360 minutes, because the full profiles run close to 300 ELFs, one at a time.
 
 When adding, renaming, or removing any versioned file, immediately update:
 - `tools/riscv_build/certification.yaml`
