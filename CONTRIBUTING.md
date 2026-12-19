@@ -46,7 +46,8 @@ A norma de referência é a [ISO/IEC 9899:2024](https://www.iso.org/standard/820
 Além dos comandos de cada guia, qualquer alteração em código, configuração ou documentação deve passar sem erros pelos comandos abaixo antes do envio:
 
 ```bash
-uv run riscv-tools --config tools/riscv_build/config.yaml certify  # Executa a suíte ACT4 contra o núcleo em simulação
+uv run python tools/riscv_build/gen_profiles.py --profile rv32im --memory instr=int,data=int,icache=off,dcache=off --out build/target
+riscv-tools --config build/target/config.yaml certify               # Executa a suíte ACT4 contra o núcleo em simulação
 uv run riscv-tools --root . check-tree --kind certification        # Árvore do repositório
 uv run python tools/riscv_build/act_docs.py check                   # Números de docs/*/act4/matrix.md
 uv run python tools/riscv_build/act_inventory.py check              # Cobertura dos ELFs do ACT4 (dentro da imagem ci-act4)
@@ -59,16 +60,16 @@ O CI roda os jobs abaixo em todo Pull Request.
 | `Repository: Tree` | A árvore do repositório, por `riscv-tools check-tree` |
 | `Repository: Guides` | Os guias de Markdown e de Bash, por `riscv-tools --root . check-guides --lang markdown,bash` na imagem `ci-elf` |
 | `Repository: Version-Bump` | A versão do `pyproject.toml` e do `uv.lock` acima da `main` quando o PR muda algo além de documentação, submódulos e CI |
-| `VHDL: Check` | Os alvos gerados contra os geradores e o estilo do VHDL |
-| `Certification: Plan` | Monta e imprime a matriz de pares do workflow automático |
+| `VHDL: Check` | As configurações de plataforma contra o Platform e o estilo do VHDL |
+| `Certification: Plan` | Monta e imprime a matriz de pares do workflow automático, a partir dos `runs.json` do submódulo `Platform` |
 | `Certification: ACT4 (<perfil> / <memória>)` | A certificação ACT4 de cada par de perfil e modelo de memória |
 | `Certification: ACT4 (all)` | Passa quando os jobs acima passaram e todos os pares passaram ou foram reaproveitados |
 | `CI: Reuse` | Calcula a chave de cada par e tira da matriz os que já passaram com a mesma chave |
 
-A chave de um par é o resumo do submódulo `Insper-RISC-V`, de `tools/` sem os alvos gerados, do `pyproject.toml`, do `uv.lock` e do workflow, e do digest da imagem `ci-act4`. Uma execução manual nunca reaproveita um passe.
+A chave de um par é o resumo do submódulo `Platform`, de `tools/`, do `pyproject.toml`, do `uv.lock` e do workflow, e do digest da imagem `ci-act4`. Uma execução manual nunca reaproveita um passe. Cada job ACT4 tem limite de 360 minutos, porque os perfis completos rodam perto de 300 ELFs, um de cada vez.
 
 Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediatamente:
-- `tools/riscv_build/config.yaml`
+- `tools/riscv_build/certification.yaml`
 - `README.md`, `README.en.md` e a documentação afetada
 
 ---

@@ -1,32 +1,8 @@
-# rvmodel_macros.h
-# DUT-specific macro definitions for rv32im_pipeline_core (RV32IM/src)
-# under ACT4 — I/M only, no Zicsr, no trap/privilege support.
-#
-# See link.ld for why this differs from every other config's
-# rvmodel_macros.h in this vendored framework: Harvard MODIFICADO
-# (separate instruction/data buses, the instruction memory has no write path), so
-# RVMODEL_BOOT below does the instruction-to-data memory copy + bss-zero + sp/gp setup
-# this project's own crt0.S does for its regular tests — none of that
-# is needed on the unified-memory targets (spike, cva6, ...) this
-# macro file was originally modeled on.
+// Macros do alvo ACT4 na DE0-CV: o código na FLASH, os dados na SDRAM e a volta à espera de reinício da
+// BOOT_MEMORY ao terminar.
 
 #ifndef _RVMODEL_MACROS_H
 #define _RVMODEL_MACROS_H
-
-# tests/env/sail_macros.h unconditionally requires these two for every
-# .sig.elf (signature-mode) build, regardless of ref_model_exe — a
-# framework quirk confirmed by actually building against it:
-# build_plan.py only auto-supplies them via sail.json when
-# ref_model_type==SAIL (config.py), but riscv_arch_test.h includes
-# sail_macros.h for EVERY .sig.elf build, Spike-referenced ones
-# included. Since this project's own ref_model_exe is spike (see
-# test_config.yaml), sail.json's own platform.clint/
-# simple_interrupt_generator.base values (present here anyway, for if
-# this ever switches to Sail) never actually reach the compiler —
-# these values are pure placeholders to satisfy sail_macros.h's
-# #ifndef guard, never used by anything that runs.
-#define SAIL_CLINT_BASE_ADDRESS 0x2000000
-#define SAIL_SIMPLE_INTERRUPT_GENERATOR_BASE_ADDRESS 0xC000000
 
 #define RVMODEL_DATA_SECTION \
         .pushsection .tohost,"aw",@progbits;                \

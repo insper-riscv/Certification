@@ -13,7 +13,7 @@
 
 ## 2. Alvo da placa
 
-O alvo da placa (`gen_profiles.py --profile rv32im_full_zifencei --board --out build/target`) é o da plataforma modular com o mapa da DE0-CV. O código e as constantes ficam na FLASH a partir de `0x1200`, depois da página de cabeçalho da banca A e do payload de duas instruções que salta para o teste, e os dados, a pilha e o HTIF ficam na SDRAM em `0x40000000`. A memória de boot só executa uma banca com cabeçalho válido, e por isso o host escreve o cabeçalho, o payload e o ELF numa só imagem. O `Zifencei-fence.i-00` roda da variante com o corpo do teste na SDRAM.
+O alvo da placa (`gen_profiles.py --profile rv32im_full_zifencei --memory instr=ext,data=ext,icache=on,dcache=on --board --out build/target`) é o da plataforma modular com o mapa da DE0-CV. O código e as constantes ficam na FLASH a partir de `0x1200`, depois da página de cabeçalho da banca A e do payload de duas instruções que salta para o teste, e os dados, a pilha e o HTIF ficam na SDRAM em `0x40000000`. A memória de boot só executa uma banca com cabeçalho válido, e por isso o host escreve o cabeçalho, o payload e o ELF numa só imagem. O `Zifencei-fence.i-00` roda da variante com o corpo do teste na SDRAM.
 
 ## 3. Resumo
 

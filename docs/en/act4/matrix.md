@@ -4,151 +4,140 @@
 
 ## 1. What the matrix crosses
 
-Each certification job is a (profile, memory model) pair. The profile is a set of extensions of the core, such as `rv32im_zicntr`. The memory model says where the instruction memory and the data memory of the modular simulation platform sit and which caches exist. The ACT4 target of the pair (UDB, Sail configuration, `test_config.yaml`, linker and the `certify` config) is generated at run time and never versioned; the 150 versioned `config.profile-*.yaml`, `config.flash-*.yaml` and `config.flash-ram-*.yaml` of `tools/riscv_build` remain what the generators write, and the CI checks that generation reproduces what is committed.
+Each certification job is a (profile, memory model) pair, compared with Sail, the reference model of RISC-V International. The memory model says where the instruction and data memories of the simulation sit and which caches exist. The ACT4 target of the pair is generated at run time from the constants of the `config_pkg` the hardware uses, and none of it is versioned.
 
-## 2. The 16 models and the 4 the top accepts
+`tools/riscv_build/certification.yaml` lists what runs. There are <!-- gen:jobs -->139<!-- /gen --> jobs today.
 
-The choice has four axes, in the `--memory` syntax of `riscv-tools`.
+## 2. The three layers
 
-| Axis | Values |
-| :--- | :--- |
-| `instr` | `int` (inside the chip) or `ext` (simulated FLASH chip) |
-| `data` | `int` or `ext` (simulated RAM chip) |
-| `icache` | `on` or `off` |
-| `dcache` | `on` or `off` |
+### 2.1. RISC-V profiles
 
-They give $2^4 = 16$ combinations. The `modular_sim_top` of Insper-RISC-V instantiates the instruction cache only in the external instruction memory branch and the data cache only in the external data memory branch, and does not declare generics for the caches. A cache therefore exists if, and only if, the memory it serves is external:
+Each one is a platform of `Platform/src/test`, with the `riscv_profile` that the Tools and the elaboration check. The `runs.json` of the platform says on which memories it runs.
+
+<!-- gen:profile -->
+| Profile | Extensions or platform | Jobs |
+| :--- | :--- | ---: |
+| `rvi20u32` | `src/test/RVI20U32` | 1 |
+| `mc100_32` | `src/test/MC100-32` | 1 |
+| `mc200_32` | `src/test/MC200-32` | 1 |
+<!-- /gen -->
+
+### 2.2. Minimal profiles
+
+For each ACT4 test folder, the smallest profile whose extensions contain the `REQUIRED_EXTENSIONS` of its tests, on the I and E bases. They run on the modular platform. The PMP profiles execute and protect the data memory, which the fetch only reaches through the instruction cache, so they run with both memories external only.
+
+<!-- gen:minimal -->
+| Profile | Extensions or platform | Jobs |
+| :--- | :--- | ---: |
+| `rv32i` | RV32I | 4 |
+| `rv32im` | RV32I, M | 4 |
+| `rv32i_zmmul` | RV32I, Zmmul | 4 |
+| `rv32i_zicsr` | RV32I, Zicsr | 4 |
+| `rv32i_zicntr` | RV32I, Zicsr, Zicntr | 4 |
+| `rv32i_zihpm` | RV32I, Zicsr, Zihpm | 4 |
+| `rv32i_zicclsm` | RV32I, Zicclsm, Zca | 4 |
+| `rv32i_zifencei` | RV32I, Zifencei | 1 |
+| `rv32i_zimop` | RV32I, Zimop | 4 |
+| `rv32i_zicond` | RV32I, Zicond | 4 |
+| `rv32i_zihintntl` | RV32I, Zihintntl, Zca | 4 |
+| `rv32i_zihintpause` | RV32I, Zihintpause | 4 |
+| `rv32i_zca` | RV32I, Zca | 4 |
+| `rv32i_zcb` | RV32I, Zca, Zcb, Zbb, Zmmul | 4 |
+| `rv32i_zcmop` | RV32I, Zca, Zcmop | 4 |
+| `rv32i_zba` | RV32I, Zba | 4 |
+| `rv32i_zbb` | RV32I, Zbb | 4 |
+| `rv32i_zbs` | RV32I, Zbs | 4 |
+| `rv32i_zbc` | RV32I, Zbc | 4 |
+| `rv32i_zbkc` | RV32I, Zbkc | 4 |
+| `rv32i_zbkb` | RV32I, Zbkb | 4 |
+| `rv32i_zbkx` | RV32I, Zbkx | 4 |
+| `rv32i_pmp` | RV32I, Zicsr, `PRIV_PMP_ENTRIES=16` | 1 |
+| `rv32i_pmp_u` | RV32I, Zicsr, `PRIV_PMP_ENTRIES=16`, `ISA_U=true` | 1 |
+| `rv32i_pmp_zca` | RV32I, Zicsr, Zca, Zcb, `PRIV_PMP_ENTRIES=16` | 1 |
+| `rv32e` | RV32E | 4 |
+| `rv32em` | RV32E, M | 4 |
+| `rv32e_zmmul` | RV32E, Zmmul | 4 |
+| `rv32e_zca` | RV32E, Zca | 4 |
+| `rv32e_zcb` | RV32E, Zca, Zcb, Zbb, Zmmul | 4 |
+| `rv32e_zba` | RV32E, Zba | 4 |
+| `rv32e_zbb` | RV32E, Zbb | 4 |
+| `rv32e_zbs` | RV32E, Zbs | 4 |
+<!-- /gen -->
+
+### 2.3. Full profiles
+
+Every extension of the core turned on at once, on the I and E bases. The run with both memories external adds Zifencei and carries the `_zifencei` suffix.
+
+<!-- gen:full -->
+| Profile | Extensions or platform | Jobs |
+| :--- | :--- | ---: |
+| `rv32im_full` | `src/test/FULL_I` | 3 |
+| `rv32im_full_zifencei` | `src/test/FULL_I` | 1 |
+| `rv32em_full` | `src/test/FULL_E` | 3 |
+| `rv32em_full_zifencei` | `src/test/FULL_E` | 1 |
+<!-- /gen -->
+
+### 2.4. Variants
+
+Each multiplier implementation (`MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`), the radix 4 divider (`DIV_RADIX`) and the 23-bit address (`ADDR_BITS`). The ACT4 program takes 2 MB of memory, so it does not fit an address below 22 bits; narrower widths are covered by the simulation of the Platform. The narrow variant keeps the UART only, right after the data memory, without interrupts, and has access faults on.
+
+<!-- gen:variant -->
+| Profile | Extensions or platform | Jobs |
+| :--- | :--- | ---: |
+| `mul_asic_iter` | RV32I, M, `MUL_IMPL=ASIC_ITER`, `MUL_RADIX=2` | 1 |
+| `mul_asic_iter_radix4` | RV32I, M, `MUL_IMPL=ASIC_ITER`, `MUL_RADIX=4` | 1 |
+| `mul_asic_tree` | RV32I, M, `MUL_IMPL=ASIC_TREE`, `MUL_STAGES=3` | 1 |
+| `mul_asic_synth` | RV32I, M, `MUL_IMPL=ASIC_SYNTH`, `MUL_STAGES=1` | 1 |
+| `div_radix4` | RV32I, M, `DIV_RADIX=4` | 1 |
+| `addr23` | RV32I, M, Zicsr, Zicntr, Zihpm, `ADDR_BITS=23` | 2 |
+| `addr23_zifencei` | RV32I, M, Zicsr, Zicntr, Zihpm, Zifencei, `ADDR_BITS=23` | 1 |
+<!-- /gen -->
+
+## 3. Memory models
+
+The choice has four axes, in the `--memory` syntax of `riscv-tools`: `instr` and `data` (`int` or `ext`), `icache` and `dcache` (`on` or `off`). The `modular_sim_top` top only builds a cache over the external memory it serves, and an external memory only answers through its cache:
 
 $$\text{icache} \iff \text{instr} = \text{ext}, \qquad \text{dcache} \iff \text{data} = \text{ext}$$
 
-That leaves 4 accepted combinations, the architectures `A` (internal instruction and data memories), `B` (internal instruction memory and external data memory with a data cache), `C` (external instruction memory with an instruction cache and internal data memory) and `D` (both external, with both caches); they are the `integrated`, `external-data`, `external-instruction` and `external` models of the top. GHDL confirms it: elaborating `act_modular_top` with `INSTR_ON_BUS` and `DATA_ON_BUS` in the four values reaches the loading of the memory images; asking for `mem_l1i` or `mem_l1d` ends with `cannot find in top entity generic`.
+Four models are left. Zifencei runs with both memories external only, because its test rewrites its own code from the data memory. For the same reason the PMP tests, which execute code in the data memory, only join the runs with both memories external; in the others the `PMP` folder leaves the `certify` list.
 
-| `instr` | `data` | `icache` | `dcache` | Accepted | Reason |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `int` | `int` | `off` | `off` | yes | Integrated model: both memories answer without wait, and the testbench watches the data memory write bus. |
-| `int` | `ext` | `off` | `on` | yes | External data: the data cache sits between the core and the data memory chip, and the testbench reads `tohost` from the chip through the debug port. |
-| `ext` | `int` | `on` | `off` | yes | External instructions: the instruction cache sits between the core and the FLASH chip. |
-| `ext` | `ext` | `on` | `on` | yes | External model: both caches, one router per cache and an arbiter for the FLASH chip. |
-| `int` | any | `on` | any | no | The instruction cache does not exist over an internal instruction memory. |
-| any | `int` | any | `on` | no | The data cache does not exist over an internal data memory. |
-| `ext` | any | `off` | any | no | The FLASH chip speaks the line protocol of the cache, and `act_modular_top` has no generic to remove it. |
-| any | `ext` | any | `off` | no | The data memory chip speaks the line protocol of the cache, and `act_modular_top` has no generic to remove it. |
+## 4. Extensions without an ACT4 folder
 
-The generation command (section 4) rejects each of the 12 refused combinations and states the reason. A cache over an internal memory only adds latency and blocking, because the memory already answers without wait; that combination is valid for `riscv-tools`, but no simulation top builds it.
+`Zcmp`, `Zcmt`, `Zilsd`, `Zclsd`, `Ztso`, `Sscofpmf`, `Smepmp`, `Smrnmi`, `U` mode (outside the PMP tests), `Sdext` and `Sdtrig` have no tests of their own in ACT4. The full profiles elaborate all of them but `Sdext` and `Sdtrig` together with the rest, which checks that they do not change the tested behaviour. Each one is proven outside this repository.
 
-### 2.1. The Zifencei restriction
+| Extension | Where it is proven |
+| :--- | :--- |
+| `Zcmp`, `Zcmt`, `Zilsd`, `Zclsd` | Directed tests and Spike comparison in the Core, programs in the Platform |
+| `Ztso` | Core and Memory tests of the access order |
+| `Sscofpmf`, `Smepmp`, `Smrnmi`, `U` | Directed tests, Spike comparison and formal proofs in the Core |
+| `Sdext`, `Sdtrig` | `riscv-tests/debug` on the `src/test/DEBUG` platform of the Platform |
 
-The `Zifencei-fence.i-00` test rewrites its own code, so its body runs from the data memory. The instruction fetch only reaches it through the instruction cache, and the write only reaches it through the data cache. A profile with Zifencei therefore runs only on the model with both memories external and both caches. On the other three models the pair is refused.
-
-## 3. Minimal profiles
-
-`tools/riscv_build/minimal_profiles.yaml` lists, for each ACT4 test folder that the core implements, the smallest profile whose extensions contain the `REQUIRED_EXTENSIONS` of the folder's tests, plus the profiles with everything together of each base. The folders come from the ACT4 checkout of the `ci-act4` image, the same commit as the `riscv-udb` package.
-
-<!-- gen:table -->
-| Profile | Extensions added to the base | Test folder | Tests | Jobs |
-| :--- | :--- | :--- | ---: | ---: |
-| `rv32i` | none | `rv32i/I` | 39 | 4 |
-| `rv32im` | M | `rv32i/M` | 51 | 4 |
-| `rv32i_zmmul` | Zmmul | `rv32i/Zmmul` | 43 | 4 |
-| `rv32i_zicntr` | Zicntr | `rv32i/Zicntr` | 47 | 4 |
-| `rv32i_zihpm` | Zihpm | `rv32i/Zihpm` | 47 | 4 |
-| `rv32i_zicclsm` | Zicclsm | `rv32i/Zicclsm` | 44 | 4 |
-| `rv32i_zifencei` | Zifencei | `rv32i/Zifencei` | 40 | 1 |
-| `rv32i_zimop` | Zimop | `rv32i/Zimop` | 79 | 4 |
-| `rv32i_zicond` | Zicond | `rv32i/Zicond` | 41 | 4 |
-| `rv32i_zihintntl` | Zihintntl | `rv32i/Zihintntl` | 43 | 4 |
-| `rv32i_zihintpause` | Zihintpause | `rv32i/Zihintpause` | 40 | 4 |
-| `rv32e` | none | `rv32e/E` | 39 | 4 |
-| `rv32em` | M | `rv32e/M` | 51 | 4 |
-| `rv32e_zmmul` | Zmmul | `rv32e/Zmmul` | 43 | 4 |
-| `rv32im_full` | M, Zicclsm, Zicntr, Zihpm, Zimop, Zicond, Zihintntl, Zihintpause | every folder of the base together | 113 | 4 |
-| `rv32im_full_zifencei` | M, Zicclsm, Zicntr, Zihpm, Zifencei, Zimop, Zicond, Zihintntl, Zihintpause | every folder of the base together | 114 | 1 |
-| `rv32em_full` | M, Zicclsm, Zicntr, Zihpm, Zimop, Zicond, Zihintntl, Zihintpause | every folder of the base together | 51 | 4 |
-| `rv32em_full_zifencei` | M, Zicclsm, Zicntr, Zihpm, Zifencei, Zimop, Zicond, Zihintntl, Zihintpause | every folder of the base together | 51 | 1 |
-<!-- /gen -->
-
-Base E runs the tests that ACT4 generates for RV32E (`tests/rv32e`), and base I runs those it generates for RV32I (`tests/rv32i`). A test of one base is not copied to the other, because the I tests may use registers `x16` to `x31`, which E does not have. That is why `rv32em_full` runs the same ELFs as `rv32em`, and the other extensions it declares are only tested on base I.
-
-The test count is the number of ELFs that ACT4 generates for the profile, that is, the number of files whose `REQUIRED_EXTENSIONS` the profile covers, including those of the extensions it implies. The `rv32i_zicntr` and `rv32i_zihpm` profiles include Zicsr because the counters are CSRs. Zmmul has its own profile because it is the RTL variant that multiplies without dividing. Zihintntl and Zihintpause are not part of the profile matrix of the Core, while Zimop and Zicond are part of it; the core turns them on through constants of the `config_pkg` (`ISA_ZIMOP`, `ISA_ZICOND`, `ISA_ZIHINTNTL`, `ISA_ZIHINTPAUSE`), and the generator accepts them in the extension set of a profile.
-
-<!-- gen:total -->
-The `rv32i_zifencei`, `rv32im_full_zifencei` and `rv32em_full_zifencei` profiles run on one model each (section 2.1); the other 15 run on all 4. The total of the automatic workflow is therefore:
-
-$$15 \times 4 + 3 \times 1 = 63 \text{ jobs}$$
-<!-- /gen -->
-
-## 4. Generating the target at run time
+## 5. Generating the target of one pair
 
 ```bash
-uv run python tools/riscv_build/gen_profiles.py \
-    --profile rv32i_zimop \
-    --memory instr=ext,data=int,icache=on,dcache=off \
-    --out build/target --jobs 4
+uv run python tools/riscv_build/gen_profiles.py --profile rv32i_zimop \
+    --memory instr=ext,data=int,icache=on,dcache=off --out build/target --jobs 4
 riscv-tools --config build/target/config.yaml certify
 ```
 
 | Option | Effect |
 | :--- | :--- |
-| `--profile` | Name of a profile of the Core matrix or of `minimal_profiles.yaml`. |
-| `--memory` | Memory model, with the four keys. A combination the top does not accept, or that the profile cannot use, ends the command with the reason. |
-| `--out` | Folder that receives `act/<target>/` and `config.yaml`. Inside the repository, or an absolute path. |
-| `--jobs` | Value of `act.jobs`, which `certify` passes to the ACT4 `make` as `JOBS=`. Zero lets ACT4 choose. The simulations of `certify` run one at a time. |
+| `--profile` | Name of a run of `certification.yaml` |
+| `--memory` | One of the models it runs on |
+| `--out` | Folder that receives `act/<target>/` and `config.yaml` |
+| `--jobs` | Parallelism of the ACT4 `make`; zero is automatic |
 
-The target of a profile (UDB, `sail.json`, `test_config.yaml` and linker) does not depend on the memory model, because the map is the same on the four models. What changes is `config.yaml`.
+RV32E profiles need `sh tools/riscv_build/install_udb_overlay.sh` first.
 
-| Data memory model | Images | Testbench |
+## 6. Workflows
+
+| Workflow | Trigger | Crosses |
 | :--- | :--- | :--- |
-| `int` | Three images: BOOT_MEMORY, instruction memory and data memory | `test_act.py`, which watches the data memory write bus of the core |
-| `ext` | Instruction image and data image (`flash_base` and `sdram_base`) | `test_act_sdram.py`, which reads `tohost` from the chip through the debug port |
+| `certification (ACT4)` | `pull_request`, `push` to `main` and manual | Every run |
+| `certification (ACT4, all profiles and memory models)` | Manual, with a key | Every run, filtered by `memory` and `only` |
+| `certification (ACT4, one profile and memory model)` | Manual | One profile and one model |
 
-The `INSTR_ON_BUS` and `DATA_ON_BUS` generics of `act_modular_top` follow the model. A profile with Zifencei also gets the `-ram` target, with the body of the test in the data memory, and `config.yaml` declares it in `data_tests`. RV32E profiles need the UDB overlay (`sh tools/riscv_build/install_udb_overlay.sh`) before `certify`.
-
-`tools/riscv_build/act_matrix.py` builds and prints the matrix of the workflows, with the pairs left out and the reason of each.
-
-## 5. Workflows
-
-| Workflow | Trigger | Crosses | Controls |
-| :--- | :--- | :--- | :--- |
-| `certification (ACT4)` | `pull_request`, `push` on `main` and manual | The <!-- gen:profiles -->18<!-- /gen --> minimal profiles with the accepted models (<!-- gen:jobs -->63<!-- /gen --> jobs) | `max-parallel` of 4, `concurrency` per branch, `act.jobs` of 4 |
-| `certification (ACT4, all profiles and memory models)` | Manual, with a key | Every profile (the 120 reference ones of the Core matrix, without Zimop and Zicond, and the minimal ones) with the accepted models | `confirmation` (value of the secret `CERTIFICATION_RUN_SECRET`), `target`, `jobs`, `max-parallel`, `memory`, `only` |
-| `certification (ACT4, one profile and memory model)` | Manual | One profile and one model | `profile`, `memory`, `target`, `jobs` |
-
-The `target` input of the two manual workflows is `simulated` (GHDL) or `real` (the DE0-CV board, on a self-hosted runner). The value `real` ends the workflow with a message, because the board runner is not configured. Every input reaches the shell through environment variables and goes through a character whitelist before use, and the matrix is printed to the log and to the job summary before any simulation.
-
-The matrix of every profile, with `memory` set to `all` and `only` empty, exceeds the limit of 256 jobs of a GitHub run (the reference profiles alone add up to $60 \times 4 + 60 \times 1 = 300$ pairs), and the `Certification: Plan` job refuses it. Narrow the matrix with `memory` or `only`.
-
-### 5.1. Where the jobs run
-
-The `act4` job of the workflows `certification (ACT4)` and `certification (ACT4, all profiles and memory models)` runs on the self-hosted runners labeled `cert`, one per workstation, and each runner executes one job at a time. For that reason `max-parallel` is 4. The one-pair workflow runs on `ubuntu-26.04`. The jobs `Certification: Plan`, `CI: Reuse`, `VHDL: Check`, `Certification: ACT4 (all)`, `Repository: Guides`, `Repository: Version-Bump` and `Repository: Tree` run on `ubuntu-26.04`, hosted by GitHub.
-
-| Condition | Runner of the `act4` job |
-| :--- | :--- |
-| Organization variable `RUNNERS_CERT` unset or different from `hosted` | `self-hosted` with the label `cert` |
-| `RUNNERS_CERT` equal to `hosted` | `ubuntu-26.04` |
-| Pull request from a fork | `ubuntu-26.04`, always |
-
-To return to the hosted runner for the whole organization, run the command below; to return to the self-hosted one, delete the variable with `gh variable delete RUNNERS_CERT --org insper-riscv`.
-
-```bash
-gh variable set RUNNERS_CERT --org insper-riscv --visibility all --body hosted
-```
-
-## 6. Sizing
-
-Each job simulates the tests of the profile one by one, and each test reanalyzes the VHDL before simulating.
-
-| Profile | Architecture | Tests | Time | Peak RAM | Workstation |
-| :--- | :--- | ---: | ---: | ---: | :--- |
-| `rv32i_zicntr` | `A` | 47 | 488 s | 5.9 GiB | workstation3 |
-| `rv32i_zicclsm` | `D` | 44 | 409 s | 3.0 GiB | workstation4 |
-| `rv32i_zifencei` | `D` | 40 | 394 s | 3.0 GiB | workstation2 |
-| `rv32im_full` | `B` | 113 | 894 s | 3.0 GiB | workstation2 |
-| `rv32i_zimop` | `C` | 79 | 810 s | 5.9 GiB | workstation3 |
-| `rv32e` | `C` | 39 | 440 s | 5.9 GiB | workstation4 |
-
-The table lists pairs run with `--jobs 6` in 6-CPU containers of the `ci-act4` image; every test passed. The time is wall-clock, and the peak RAM is that of the largest process of the simulation. With an internal RAM (architectures `A` and `C`) the peak is 5.9 GiB, and with an external RAM (`B` and `D`) it is 3.0 GiB. One test takes 8 to 10 s, almost all of it analyzing the VHDL.
-
-The <!-- gen:jobs -->63<!-- /gen --> jobs of the automatic workflow add up to <!-- gen:runs -->3289<!-- /gen --> test runs, about <!-- gen:hours -->9<!-- /gen --> hours of simulation, not counting the recursive checkout, `uv sync` and the generation of the ELFs. With `max-parallel` of 4 the estimate for the certification is about <!-- gen:wall -->3<!-- /gen --> h, and the largest job takes about 15 minutes of simulation (<!-- gen:largest -->`rv32im_full_zifencei`<!-- /gen -->, with <!-- gen:largest_tests -->114<!-- /gen --> tests). The testbench of the internal RAM waits up to 8 million cycles for `tohost`, because an external ROM behind the instruction cache multiplies the duration of the long tests. Each workstation has 28 CPUs and 31 GB of RAM, which fits any job.
+The `act4` job runs on the self-hosted runners labeled `cert`, or on `ubuntu-26.04` when the organization variable `RUNNERS_CERT` is `hosted` or the pull request comes from a fork.
 
 ---
 

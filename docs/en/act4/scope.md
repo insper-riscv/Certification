@@ -4,28 +4,17 @@
 
 ## 1. What the certification does
 
-The certification runs the ACT4 suite ([riscv-arch-test](https://github.com/riscv/riscv-arch-test)) against the Insper-RISC-V core and reports the result. The workflows of this repository run in simulation only (cocotb and GHDL); the verdicts measured on the board are in [ACT4 on the board](board-results.md).
+The certification runs the ACT4 suite ([riscv-arch-test](https://github.com/riscv/riscv-arch-test)) against the Insper-RISC-V core, with Sail as the reference model, and reports the result. The workflows of this repository run in simulation only (cocotb and GHDL); the verdicts measured on the board are in [ACT4 on the board](board-results.md).
 
-## 2. Bases and extensions
+## 2. Layers
 
-| Group | Items |
+| Layer | What it certifies |
 | :--- | :--- |
-| Bases | `I` (32 registers) and `E` (16 registers) |
-| Extensions of the reference profiles | `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zifencei`, `Zicclsm` |
-| Extensions of the minimal profiles only | `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause` |
+| RISC-V profiles | `RVI20U32`, `MC100-32` and `MC200-32` |
+| Minimal profiles | Each extension with an ACT4 folder, on the `I` (32 registers) and `E` (16) bases |
+| Full profiles | Every extension of the core turned on together, on both bases |
 
-The list of extensions of each target is in `act.extensions`, in its configuration.
-
-## 3. Profiles
-
-A **profile** is a base plus a set of extensions, such as `rv32im_zicntr`.
-
-| Kind | Which ones | Source |
-| :--- | :--- | :--- |
-| Reference | The 120 valid combinations, 60 over each base | `profiles/matrix.yaml` of the Core |
-| Minimal | The smallest profile that covers each test folder, and the full ones | `tools/riscv_build/minimal_profiles.yaml` |
-
-Each reference profile has its own target, written by `tools/riscv_build/gen_profiles.py`. The [certification matrix](matrix.md) lists the minimal profiles and the memory models of each one. The [simulation platform](platform.md) describes the memories the profiles run on.
+The [certification matrix](matrix.md) lists the profiles of each layer, the variants and the memory models. The [simulation platform](platform.md) describes the memories they run on.
 
 ---
 

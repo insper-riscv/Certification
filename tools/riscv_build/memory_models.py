@@ -3,7 +3,7 @@
 A escolha tem quatro eixos independentes na sintaxe do `--memory` do riscv-tools: as memórias de instruções
 e de dados dentro (`int`) ou fora (`ext`) do chip, e a existência da cache de instruções (`icache`) e da de
 dados (`dcache`).
-Os quatro eixos dão 16 combinações. O topo `modular_sim_top` do Insper-RISC-V só monta a cache de
+Os quatro eixos dão 16 combinações. O topo `modular_sim_top` do Platform só monta a cache de
 instruções dentro do ramo da memória de instruções externa e a de dados dentro do ramo da de dados externa,
 e não tem genéricos de cache, então aceita as 4 combinações em que cada cache existe exatamente quando a
 sua memória é externa.

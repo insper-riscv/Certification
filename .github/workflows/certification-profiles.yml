@@ -1,13 +1,10 @@
 name: certification (ACT4, all profiles and memory models)
 
-# Manual and exhaustive: every profile (the 120 of the matrix of the Core and the minimal ones of
-# tools/riscv_build/minimal_profiles.yaml) crossed with every memory model the modular top accepts, one job, and
-# so one runner, per (profile, memory model) pair. The target of each pair is generated at run time by
-# tools/riscv_build/gen_profiles.py and nothing is committed. It is expensive, so it runs only with the
-# confirmation key: the value of the repository secret CERTIFICATION_RUN_SECRET, the same logic that guards the
-# publication of the images of the Infra. The pairs left out (a cache over an internal memory, a memory
-# without its cache, Zifencei without both memories external) and the reason of each are printed by the job
-# "plan". To certify one pair, use the workflow "certification (ACT4, one profile and memory model)".
+# Manual: every run of tools/riscv_build/certification.yaml, filtered by memory model or by a regular expression,
+# one job, and so one runner, per (profile, memory model) pair. The target of each pair is generated at run time by
+# tools/riscv_build/gen_profiles.py and nothing is committed. It runs only with the confirmation key: the value of
+# the repository secret CERTIFICATION_RUN_SECRET. To certify one pair, use the workflow "certification (ACT4, one
+# profile and memory model)".
 on:
   workflow_dispatch:
     inputs:
@@ -99,11 +96,11 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - name: Fetch the matrix of profiles of the Core
+      - name: Fetch the platforms and the matrix of profiles of the Core
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git submodule update --init Insper-RISC-V
-          git -C Insper-RISC-V submodule update --init Core
+          git submodule update --init Platform
+          git -C Platform submodule update --init Core
 
       - name: Print and write the matrix
         id: matrix
@@ -128,12 +125,12 @@ jobs:
     needs: plan
     # ACT4 tests run entirely under cocotb/GHDL, never on the FPGA, in the ci-act4 image: it carries the RISC-V
     # GCC, the Sail model that is ACT4's reference, and Ruby, Bundler and the UDB gems of the ACT4 commit this
-    # repository pins. The VHDL is the one of the Insper-RISC-V submodule.
+    # repository pins. The VHDL is the one of the Platform submodule.
     name: "Certification: ACT4 (${{ matrix.profile }} / ${{ matrix.slug }})"
     # Self-hosted runners labeled cert unless the organization variable
     # RUNNERS_CERT is "hosted" or the pull request comes from a fork.
     runs-on: ${{ (vars.RUNNERS_CERT == 'hosted' || github.event.pull_request.head.repo.fork) && 'ubuntu-26.04' || fromJSON('["self-hosted","cert"]') }}
-    timeout-minutes: 120
+    timeout-minutes: 360
     container:
       image: ghcr.io/insper-riscv/ci-act4:latest
     strategy:
