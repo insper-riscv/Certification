@@ -79,7 +79,7 @@ Every extension of the core turned on at once, on the I and E bases. The run wit
 
 ### 2.4. Variants
 
-Each multiplier implementation (`MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`), the radix 4 divider (`DIV_RADIX`) and the 23-bit address (`ADDR_BITS`). The ACT4 program takes 2 MB of memory, so it does not fit an address below 22 bits; narrower widths are covered by the simulation of the Platform. In the narrow variant the peripherals move right after the data memory and access faults are on.
+Each multiplier implementation (`MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`), the radix 4 divider (`DIV_RADIX`) and the 23-bit address (`ADDR_BITS`). The ACT4 program takes 2 MB of memory, so it does not fit an address below 22 bits; narrower widths are covered by the simulation of the Platform. The narrow variant keeps the UART only, right after the data memory, without interrupts, and has access faults on.
 
 <!-- gen:variant -->
 | Profile | Extensions or platform | Jobs |
@@ -89,8 +89,8 @@ Each multiplier implementation (`MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`), the radi
 | `mul_asic_tree` | RV32I, M, `MUL_IMPL=ASIC_TREE`, `MUL_STAGES=3` | 1 |
 | `mul_asic_synth` | RV32I, M, `MUL_IMPL=ASIC_SYNTH`, `MUL_STAGES=1` | 1 |
 | `div_radix4` | RV32I, M, `DIV_RADIX=4` | 1 |
-| `addr23` | RV32I, M, Zicsr, `ADDR_BITS=23` | 2 |
-| `addr23_zifencei` | RV32I, M, Zicsr, Zifencei, `ADDR_BITS=23` | 1 |
+| `addr23` | RV32I, M, Zicsr, Zicntr, Zihpm, `ADDR_BITS=23` | 2 |
+| `addr23_zifencei` | RV32I, M, Zicsr, Zicntr, Zihpm, Zifencei, `ADDR_BITS=23` | 1 |
 <!-- /gen -->
 
 ## 3. Memory models
@@ -99,7 +99,7 @@ The choice has four axes, in the `--memory` syntax of `riscv-tools`: `instr` and
 
 $$\text{icache} \iff \text{instr} = \text{ext}, \qquad \text{dcache} \iff \text{data} = \text{ext}$$
 
-Four models are left. Zifencei runs with both memories external only, because its test rewrites its own code from the data memory.
+Four models are left. Zifencei runs with both memories external only, because its test rewrites its own code from the data memory. For the same reason the PMP tests, which execute code in the data memory, only join the runs with both memories external; in the others the `PMP` folder leaves the `certify` list.
 
 ## 4. Extensions without an ACT4 folder
 

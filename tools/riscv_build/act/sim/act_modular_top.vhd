@@ -11,6 +11,9 @@
 
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+use work.config_pkg.addr_st;
 
 entity act_modular_top is
   generic (
@@ -56,7 +59,12 @@ entity act_modular_top is
 end entity act_modular_top;
 
 architecture structural of act_modular_top is
+    -- Endereço do acesso à memória de dados, na largura ADDR_BITS do núcleo.
+    signal dmem_addr : addr_st;
 begin
+  -- Os testbenches comparam o endereço em 32 bits, qualquer que seja o ADDR_BITS.
+  o_dmem_addr <= std_logic_vector(resize(unsigned(dmem_addr), o_dmem_addr'length));
+
   u_top : entity work.modular_sim_top
     generic map (
       boot_memory_file       => boot_memory_file,
@@ -75,7 +83,7 @@ begin
       o_dbg_word_data => o_dbg_word_data,
       o_dmem_en      => o_dmem_en,
       o_dmem_wren    => o_dmem_wren,
-      o_dmem_addr    => o_dmem_addr,
+      o_dmem_addr    => dmem_addr,
       o_dmem_wdata   => o_dmem_wdata,
       o_dmem_byteena => o_dmem_byteena
     );

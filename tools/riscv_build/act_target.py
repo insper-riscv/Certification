@@ -73,11 +73,14 @@ _SELF_MODIFYING = "Zifencei-fence.i-00"
 # ilegal, e o teste falha em vez de passar sem a interrupção.
 _SM_MACROS = """
 #define STANDARD_SM_SUPPORTED
-#define RVMODEL_MTIMECMP_ADDRESS 0xE0004000
-#define RVMODEL_MTIME_ADDRESS 0xE000BFF8
-#define RVMODEL_MSIP_ADDRESS 0xE0000000
 #define RVMODEL_INTERRUPT_LATENCY 1
 #define RVMODEL_TIMER_INT_SOON_DELAY 5000
+"""
+
+# Só com interrupções: a partida escreve nestes endereços, e sem o CLINT a escrita falharia antes de haver tratador.
+_INTERRUPT_MACROS = """#define RVMODEL_MTIMECMP_ADDRESS 0xE0004000
+#define RVMODEL_MTIME_ADDRESS 0xE000BFF8
+#define RVMODEL_MSIP_ADDRESS 0xE0000000
 #define RVMODEL_SET_MEXT_INT(_R1, _R2) .word 0;
 #define RVMODEL_CLR_MEXT_INT(_R1, _R2)
 """
@@ -260,8 +263,9 @@ def _riscv_tools(root: Path, *arguments: str) -> None:
 def _narrow_platform(root: Path, out: Path, run: Run) -> Path:
     """Escreve a plataforma modular com um endereço mais estreito e gera o mapa dela.
 
-    A memória de instruções e a de dados ficam onde estão, porque o programa do ACT4 usa os 2 MB; os periféricos,
-    que na plataforma ficam acima de 0x80000000, vêm para depois da memória de dados.
+    A memória de instruções e a de dados ficam onde estão, porque o programa do ACT4 usa os 2 MB. Fica só a UART,
+    depois da memória de dados, sem CLINT, PLIC nem interrupções: o topo modular os acha pela base fixa da janela,
+    acima de 0x80000000, e nenhum teste da variante os usa.
 
     Parameters
     ----------
@@ -283,16 +287,12 @@ def _narrow_platform(root: Path, out: Path, run: Run) -> Path:
     platform = yaml.safe_load((source / "platform.yaml").read_text())
     platform["address_bits"] = run.address_bits
     platform["profiles"] = os.path.relpath(root / _MATRIX, folder)
-    platform.pop("checks", None)
-    platform["core"]["extensions"].append("AccessFaults")
-    # O PLIC, de 4 MB, fica na metade de cima; os demais logo depois da memória de dados.
-    base = 0x200000
-    for name, window in platform["peripherals"].items():
-        if name == "PLIC":
-            window["base"] = 1 << (run.address_bits - 1)
-        else:
-            window["base"] = base
-            base += 0x10000
+    for key in ("checks", "interrupts"):
+        platform.pop(key, None)
+    extensions = platform["core"]["extensions"]
+    platform["core"]["extensions"] = [name for name in extensions if name != "Interrupts"] + ["AccessFaults"]
+    platform["console"] = "jtag"
+    platform["peripherals"] = {"UART": {"base": 0x200000, "size": "1K"}}
     platform["generate"] = {
         "vhdl": {**platform["generate"]["vhdl"], "path": "modular_map_pkg.vhd"},
         "config_pkg": {"path": "config_pkg.vhd"},
@@ -553,6 +553,8 @@ def _macros(text: str, core: Core) -> str:
     if core.csr:
         # Com os CSRs de máquina, o framework instala o tratador de trap e exige os endereços de interrupção.
         added = _SM_MACROS
+        if core.interrupts:
+            added += _INTERRUPT_MACROS
         if core.access_faults:
             # Um endereço fora do mapa do DUT e das regiões do Sail.
             added += "#define RVMODEL_ACCESS_FAULT_ADDRESS 0x40000000\n"
@@ -645,13 +647,17 @@ def write_run(root: Path, out: Path, run: Run, jobs: int | None) -> Path:
     core = read_core(package)
     target = f"{run.name}__{run.model.slug}"
     test_config = write_target(root, out / "act" / target, target, core)
+    folders = core.act_extensions()
+    if not (run.model.instr_external and run.model.data_external):
+        # Os testes de PMP saltam para código na memória de dados, que a busca só alcança com as duas externas.
+        folders = [name for name in folders if name != "PMP"]
     act: dict[str, object] = {
         "vendor_dir": str(ACT4_DIR),
         "jobs": jobs or 0,
         "data_base": 0x100000,
         "boot_memory_bytes": 0x1000,
         "target_config": relative(test_config, root),
-        "extensions": ",".join(core.act_extensions()),
+        "extensions": ",".join(folders),
     }
     if "Zifencei" in core.extensions and not core.rve:
         variant = write_target(root, out / "act" / f"{target}-ram", f"{target}-ram", core, "link-ram.ld")

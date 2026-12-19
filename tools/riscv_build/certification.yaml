@@ -62,5 +62,5 @@ variants:
   - {name: mul_asic_synth, extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {MUL_IMPL: ASIC_SYNTH, MUL_STAGES: 1}}
   - {name: div_radix4,     extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {DIV_RADIX: 4}}
   # Com as instruções externas o mapa só é gerado com o Zifencei (regra V-I2), que pede as duas memórias externas.
-  - {name: addr23,          extensions: [M, Zicsr], address_bits: 23, memory: ["instr=int,data=int,icache=off,dcache=off", "instr=int,data=ext,icache=off,dcache=on"]}
-  - {name: addr23_zifencei, extensions: [M, Zicsr, Zifencei], address_bits: 23, memory: ["instr=ext,data=ext,icache=on,dcache=on"]}
+  - {name: addr23,          extensions: [M, Zicsr, Zicntr, Zihpm], address_bits: 23, memory: ["instr=int,data=int,icache=off,dcache=off", "instr=int,data=ext,icache=off,dcache=on"]}
+  - {name: addr23_zifencei, extensions: [M, Zicsr, Zicntr, Zihpm, Zifencei], address_bits: 23, memory: ["instr=ext,data=ext,icache=on,dcache=on"]}

@@ -79,7 +79,7 @@ Todas as extensões do núcleo ligadas ao mesmo tempo, nas bases I e E. A execu�
 
 ### 2.4. Variantes
 
-Cada implementação do multiplicador (`MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`), o divisor em base 4 (`DIV_RADIX`) e o endereço de 23 bits (`ADDR_BITS`). O programa do ACT4 ocupa 2 MB de memória, então ele não cabe em um endereço menor que 22 bits; larguras menores são cobertas pela simulação do Platform. Na variante estreita os periféricos vêm para depois da memória de dados e as falhas de acesso ficam ligadas.
+Cada implementação do multiplicador (`MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`), o divisor em base 4 (`DIV_RADIX`) e o endereço de 23 bits (`ADDR_BITS`). O programa do ACT4 ocupa 2 MB de memória, então ele não cabe em um endereço menor que 22 bits; larguras menores são cobertas pela simulação do Platform. Na variante estreita fica só a UART, depois da memória de dados, sem interrupções, e as falhas de acesso ficam ligadas.
 
 <!-- gen:variant -->
 | Perfil | Extensões ou plataforma | Jobs |
@@ -89,8 +89,8 @@ Cada implementação do multiplicador (`MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`), o
 | `mul_asic_tree` | RV32I, M, `MUL_IMPL=ASIC_TREE`, `MUL_STAGES=3` | 1 |
 | `mul_asic_synth` | RV32I, M, `MUL_IMPL=ASIC_SYNTH`, `MUL_STAGES=1` | 1 |
 | `div_radix4` | RV32I, M, `DIV_RADIX=4` | 1 |
-| `addr23` | RV32I, M, Zicsr, `ADDR_BITS=23` | 2 |
-| `addr23_zifencei` | RV32I, M, Zicsr, Zifencei, `ADDR_BITS=23` | 1 |
+| `addr23` | RV32I, M, Zicsr, Zicntr, Zihpm, `ADDR_BITS=23` | 2 |
+| `addr23_zifencei` | RV32I, M, Zicsr, Zicntr, Zihpm, Zifencei, `ADDR_BITS=23` | 1 |
 <!-- /gen -->
 
 ## 3. Modelos de memória
@@ -99,7 +99,7 @@ A escolha tem quatro eixos, na sintaxe `--memory` do `riscv-tools`: `instr` e `d
 
 $$\text{icache} \iff \text{instr} = \text{ext}, \qquad \text{dcache} \iff \text{data} = \text{ext}$$
 
-Sobram quatro modelos. O Zifencei roda só com as duas memórias externas, porque o teste dele reescreve o próprio código a partir da memória de dados.
+Sobram quatro modelos. O Zifencei roda só com as duas memórias externas, porque o teste dele reescreve o próprio código a partir da memória de dados. Pela mesma razão, os testes de PMP, que executam código na memória de dados, só entram nas execuções com as duas memórias externas; nas outras, a pasta `PMP` sai da lista do `certify`.
 
 ## 4. Extensões sem pasta no ACT4
 

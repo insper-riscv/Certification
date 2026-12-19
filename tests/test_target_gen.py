@@ -68,6 +68,18 @@ def test_machine_mode_and_pmp(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     assert json.loads((target / "sail.json").read_text())["memory"]["pmp"]["count"] == 16
 
 
+def test_pmp_tests_need_both_memories_external(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Com uma memória interna a busca não alcança os dados, e a pasta PMP não é pedida."""
+    assert generate(monkeypatch, tmp_path, package(("Zicsr",), pmp=16), _INTERNAL)["act"]["extensions"] == "I,Zicsr"
+
+
+def test_machine_mode_without_interrupts_writes_no_clint(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Sem interrupções as macros não dão endereços de CLINT, em que a partida escreveria."""
+    config = generate(monkeypatch, tmp_path, package(("Zicsr",)), _EXTERNAL)
+    macros = (tmp_path / "root" / config["act"]["target_config"]).parent / "rvmodel_macros.h"
+    assert "MTIMECMP" not in macros.read_text()
+
+
 def test_smrnmi_sets_nmie_in_the_boot_stub(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """O stub que só o núcleo executa liga mnstatus.NMIE."""
     config = generate(monkeypatch, tmp_path, package(("Zicsr", "Smrnmi")), _EXTERNAL)
