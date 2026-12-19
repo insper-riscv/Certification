@@ -26,7 +26,7 @@ uv run python tools/riscv_build/act_result.py collect --profile rv32im \
 uv run python tools/riscv_build/release_notes.py --results results --out release \
     --mode manual --kind profile \
     --cert-commit "$(git rev-parse HEAD)" \
-    --riscv-commit "$(git -C Insper-RISC-V rev-parse HEAD)" \
+    --riscv-commit "$(git -C Platform rev-parse HEAD)" \
     --datetime "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --run-url https://github.com/insper-riscv/Certification
 ```
@@ -57,7 +57,7 @@ The tag is unique, in the format `cert-YYYYMMDD-HHMMSS-<7 of the commit>`, becau
 | Profiles | The collected profiles, with the base, the extensions, the number of memory models and of ELFs |
 | ELFs per module | How many ELFs passed in each ACT4 test folder |
 | Memory | For each pair, the instruction and data memories inside or outside the chip and the instruction and data caches |
-| Versions | The ACT4 commit of the image, the Insper-RISC-V commit and the Certification commit |
+| Versions | The ACT4 commit of the image, the Platform commit and the Certification commit |
 | Run | The address given in `--run-url`, and the one of `--reused-from` when passed |
 
 ## 5. The attached logs

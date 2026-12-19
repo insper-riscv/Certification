@@ -2,7 +2,7 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-Certification é o repositório que certifica o núcleo RISC-V do [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V) com a suíte oficial ACT4, em simulação.
+Certification é o repositório que certifica o núcleo RISC-V do [Platform](https://github.com/insper-riscv/Platform), a base do Insper-RISC-V, com a suíte oficial ACT4, em simulação.
 
 A suíte [ACT4](https://github.com/riscv/riscv-arch-test) reúne os testes de arquitetura da RISC-V International. Cada teste roda no núcleo simulado (cocotb e GHDL) e termina aprovado ou reprovado.
 
@@ -10,11 +10,11 @@ A suíte [ACT4](https://github.com/riscv/riscv-arch-test) reúne os testes de ar
 
 ### 1.1. O que é certificado
 
-| Grupo | Itens |
+| Camada | O que certifica |
 | :--- | :--- |
-| Bases | `I` (32 registradores) e `E` (16 registradores) |
-| Extensões dos perfis de referência | `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zifencei`, `Zicclsm` |
-| Extensões só dos perfis mínimos | `Zimop`, `Zicond`, `Zihintntl`, `Zihintpause` |
+| Perfis da RISC-V | `RVI20U32`, `MC100-32` e `MC200-32` |
+| Perfis mínimos | Cada extensão com testes no ACT4, nas bases `I` (32 registradores) e `E` (16) |
+| Perfis completos | Todas as extensões do núcleo ligadas juntas, nas duas bases |
 
 Um **perfil** é uma base mais um conjunto de extensões, como `rv32im_zicntr`. Um **modelo de memória** diz se as memórias de instruções e de dados ficam dentro ou fora do chip.
 
@@ -22,18 +22,18 @@ Um **perfil** é uma base mais um conjunto de extensões, como `rv32im_zicntr`. 
 
 | Pasta | Conteúdo |
 | :--- | :--- |
-| `tools/riscv_build/` | Geradores, configurações e alvos do ACT4 |
+| `tools/riscv_build/` | Geradores e configurações do ACT4 |
 | `tools/riscv_build/act/sim/` | Topo VHDL simulado e testbenches cocotb |
 | `tests/` | Testes dos geradores, sem simulação |
 | `docs/` | Documentação em português e em inglês |
-| [`Insper-RISC-V`](https://github.com/insper-riscv/Insper-RISC-V) | Submódulo com a plataforma (`Platform/`): o núcleo, as memórias e os periféricos |
+| [`Platform`](https://github.com/insper-riscv/Platform) | Submódulo com o núcleo, as memórias, os periféricos e as plataformas de teste |
 
 ### 1.3. Certificação no CI
 
 | Workflow | Disparo | O que certifica |
 | :--- | :--- | :--- |
-| `certification.yml` | Pull Request, push na `main` e manual | Os perfis mínimos em todos os modelos de memória |
-| `certification-profiles.yml` | Manual, com chave | Todos os perfis |
+| `certification.yml` | Pull Request, push na `main` e manual | Todas as camadas |
+| `certification-profiles.yml` | Manual, com chave | Todas as camadas, com filtro |
 | `certification-profile.yml` | Manual | Um perfil em um modelo de memória |
 
 ## 2. Como certificar um perfil

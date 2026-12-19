@@ -10,7 +10,6 @@ sys.path.insert(0, str(ROOT / "tools/riscv_build"))
 
 import memory_models  # noqa: E402
 from memory_models import MemoryModel  # noqa: E402
-from profile_params import minimal_profiles  # noqa: E402
 
 
 def test_sixteen_models_four_accepted() -> None:
@@ -36,16 +35,3 @@ def test_spec_round_trip() -> None:
         memory_models.parse("instr=int,data=int")
     with pytest.raises(ValueError):
         memory_models.parse("instr=int,data=int,icache=on,dcache=maybe")
-
-
-def test_minimal_matrix_has_63_jobs() -> None:
-    """Os 18 perfis mínimos dão 15 x 4 + 3 x 1 pares aceitos (os 3 com Zifencei rodam em um só modelo)."""
-    profiles = minimal_profiles(ROOT)
-    jobs = [
-        (name, m)
-        for name, ext in profiles
-        for m in memory_models.all_models()
-        if not memory_models.problems(m, ext)
-    ]
-    assert len(profiles) == 18
-    assert len(jobs) == 63

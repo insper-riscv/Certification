@@ -1,0 +1,63 @@
+# O que a certificação roda, todas as camadas contra o Sail. Cada entrada de `profiles` e de `full` é uma
+# plataforma de Platform/src/test, e o runs.json dela diz em que memórias o perfil roda. Cada entrada de
+# `minimal` e de `variants` roda na plataforma modular, em todo modelo de memória que o topo aceita ou nos de
+# `memory`; `extensions` é o que o perfil acrescenta à base `base` (i, se ausente), `parameters` troca constantes
+# do config_pkg e `address_bits` estreita o endereço.
+
+# Camada 1: os perfis da RISC-V.
+profiles:
+  - {name: rvi20u32, platform: RVI20U32}
+  - {name: mc100_32, platform: MC100-32}
+  - {name: mc200_32, platform: MC200-32}
+
+# Camada 2: o menor perfil que seleciona cada pasta de testes do ACT4 (os REQUIRED_EXTENSIONS dela).
+minimal:
+  - {name: rv32i,             extensions: []}
+  - {name: rv32im,            extensions: [M]}
+  - {name: rv32i_zmmul,       extensions: [Zmmul]}
+  - {name: rv32i_zicsr,       extensions: [Zicsr]}
+  - {name: rv32i_zicntr,      extensions: [Zicsr, Zicntr]}
+  - {name: rv32i_zihpm,       extensions: [Zicsr, Zihpm]}
+  - {name: rv32i_zicclsm,     extensions: [Zicclsm, Zca]}
+  - {name: rv32i_zifencei,    extensions: [Zifencei]}
+  - {name: rv32i_zimop,       extensions: [Zimop]}
+  - {name: rv32i_zicond,      extensions: [Zicond]}
+  - {name: rv32i_zihintntl,   extensions: [Zihintntl, Zca]}
+  - {name: rv32i_zihintpause, extensions: [Zihintpause]}
+  - {name: rv32i_zca,         extensions: [Zca]}
+  - {name: rv32i_zcb,         extensions: [Zca, Zcb, Zbb, Zmmul]}
+  - {name: rv32i_zcmop,       extensions: [Zca, Zcmop]}
+  - {name: rv32i_zba,         extensions: [Zba]}
+  - {name: rv32i_zbb,         extensions: [Zbb]}
+  - {name: rv32i_zbs,         extensions: [Zbs]}
+  - {name: rv32i_zbc,         extensions: [Zbc]}
+  - {name: rv32i_zbkc,        extensions: [Zbkc]}
+  - {name: rv32i_zbkb,        extensions: [Zbkb]}
+  - {name: rv32i_zbkx,        extensions: [Zbkx]}
+  # O PMP: os testes de modo máquina e, com U, os de modo usuário. Eles executam e protegem a memória de dados,
+  # que a busca só alcança pela cache de instruções.
+  - {name: rv32i_pmp,         extensions: [Zicsr], parameters: {PRIV_PMP_ENTRIES: 16}, memory: ["instr=ext,data=ext,icache=on,dcache=on"]}
+  - {name: rv32i_pmp_u,       extensions: [Zicsr], parameters: {PRIV_PMP_ENTRIES: 16, ISA_U: "true"}, memory: ["instr=ext,data=ext,icache=on,dcache=on"]}
+  - {name: rv32e,             extensions: [],                      base: e}
+  - {name: rv32em,            extensions: [M],                     base: e}
+  - {name: rv32e_zmmul,       extensions: [Zmmul],                 base: e}
+  - {name: rv32e_zca,         extensions: [Zca],                   base: e}
+  - {name: rv32e_zcb,         extensions: [Zca, Zcb, Zbb, Zmmul],  base: e}
+  - {name: rv32e_zba,         extensions: [Zba],                   base: e}
+  - {name: rv32e_zbb,         extensions: [Zbb],                   base: e}
+  - {name: rv32e_zbs,         extensions: [Zbs],                   base: e}
+
+# Camada 3: os perfis completos, com todas as extensões do núcleo ligadas. A execução externa acrescenta o
+# Zifencei e leva o sufixo _zifencei.
+full:
+  - {name: rv32im_full, platform: FULL_I}
+  - {name: rv32em_full, platform: FULL_E}
+
+# As variantes do multiplicador e do divisor e o endereço estreito.
+variants:
+  - {name: mul_asic_iter,  extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {MUL_IMPL: ASIC_ITER, MUL_RADIX: 2}}
+  - {name: mul_asic_iter_radix4, extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {MUL_IMPL: ASIC_ITER, MUL_RADIX: 4}}
+  - {name: mul_asic_tree,  extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {MUL_IMPL: ASIC_TREE, MUL_STAGES: 3}}
+  - {name: mul_asic_synth, extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {MUL_IMPL: ASIC_SYNTH, MUL_STAGES: 1}}
+  - {name: div_radix4,     extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {DIV_RADIX: 4}}
+  - {name: addr23,         extensions: [M, Zicsr], address_bits: 23}

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Topo de simulação do ACT4: a plataforma modular com os nomes de porta dos testbenches
 --
--- Envolve o modular_sim_top do Insper-RISC-V e dá a ele as portas que os testbenches desta
+-- Envolve o modular_sim_top do Platform e dá a ele as portas que os testbenches desta
 -- pasta (test_act.py e test_act_sdram.py) observam. Com instr_on_bus e data_on_bus falsos é o
 -- modelo integrated, e o testbench vê o barramento da memória de dados; com os dois verdadeiros é o
 -- modelo external, em que as memórias de instruções e de dados ficam atrás das caches e o testbench

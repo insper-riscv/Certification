@@ -46,7 +46,8 @@ The reference standard is [ISO/IEC 9899:2024](https://www.iso.org/standard/82075
 Besides the commands of each guide, any change to code, configuration, or documentation must pass all commands below without errors before submission:
 
 ```bash
-uv run riscv-tools --config tools/riscv_build/config.yaml certify  # Runs the ACT4 suite against the core in simulation
+uv run python tools/riscv_build/gen_profiles.py --profile rv32im --memory instr=int,data=int,icache=off,dcache=off --out build/target
+riscv-tools --config build/target/config.yaml certify               # Runs the ACT4 suite against the core in simulation
 uv run riscv-tools --root . check-tree --kind certification        # Repository tree
 uv run python tools/riscv_build/act_docs.py check                   # Numbers of docs/*/act4/matrix.md
 uv run python tools/riscv_build/act_inventory.py check              # Coverage of the ACT4 ELFs (inside the ci-act4 image)
@@ -59,16 +60,16 @@ The CI runs the jobs below on every Pull Request.
 | `Repository: Tree` | The repository tree, with `riscv-tools check-tree` |
 | `Repository: Guides` | The Markdown and Bash guides, with `riscv-tools --root . check-guides --lang markdown,bash` in the `ci-elf` image |
 | `Repository: Version-Bump` | The version of `pyproject.toml` and `uv.lock` above the one on `main` when the PR changes more than documentation, submodules and CI |
-| `VHDL: Check` | The generated targets against the generators and the VHDL style |
+| `VHDL: Check` | The platform configurations against the Platform and the VHDL style |
 | `Certification: Plan` | Builds and prints the matrix of pairs of the automatic workflow |
 | `Certification: ACT4 (<profile> / <memory>)` | The ACT4 certification of each pair of profile and memory model |
 | `Certification: ACT4 (all)` | Passes when the jobs above passed and every pair passed or was reused |
 | `CI: Reuse` | Computes the key of each pair and takes out of the matrix the ones that already passed with the same key |
 
-The key of a pair is the hash of the `Insper-RISC-V` submodule, of `tools/` without the generated targets, of `pyproject.toml`, of `uv.lock` and of the workflow, and of the digest of the `ci-act4` image. A manual run never reuses a pass.
+The key of a pair is the hash of the `Platform` submodule, of `tools/`, of `pyproject.toml`, of `uv.lock` and of the workflow, and of the digest of the `ci-act4` image. A manual run never reuses a pass.
 
 When adding, renaming, or removing any versioned file, immediately update:
-- `tools/riscv_build/config.yaml`
+- `tools/riscv_build/certification.yaml`
 - `README.md`, `README.en.md`, and the affected documentation
 
 ---
