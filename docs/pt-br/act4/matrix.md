@@ -53,6 +53,7 @@ Para cada pasta de testes do ACT4, o menor perfil cujas extensões contêm o `RE
 | `rv32i_zbkx` | RV32I, Zbkx | 4 |
 | `rv32i_pmp` | RV32I, Zicsr, `PRIV_PMP_ENTRIES=16` | 1 |
 | `rv32i_pmp_u` | RV32I, Zicsr, `PRIV_PMP_ENTRIES=16`, `ISA_U=true` | 1 |
+| `rv32i_pmp_zca` | RV32I, Zicsr, Zca, Zcb, `PRIV_PMP_ENTRIES=16` | 1 |
 | `rv32e` | RV32E | 4 |
 | `rv32em` | RV32E, M | 4 |
 | `rv32e_zmmul` | RV32E, Zmmul | 4 |
@@ -88,7 +89,8 @@ Cada implementação do multiplicador (`MUL_IMPL`, `MUL_RADIX`, `MUL_STAGES`), o
 | `mul_asic_tree` | RV32I, M, `MUL_IMPL=ASIC_TREE`, `MUL_STAGES=3` | 1 |
 | `mul_asic_synth` | RV32I, M, `MUL_IMPL=ASIC_SYNTH`, `MUL_STAGES=1` | 1 |
 | `div_radix4` | RV32I, M, `DIV_RADIX=4` | 1 |
-| `addr23` | RV32I, M, Zicsr, `ADDR_BITS=23` | 4 |
+| `addr23` | RV32I, M, Zicsr, `ADDR_BITS=23` | 2 |
+| `addr23_zifencei` | RV32I, M, Zicsr, Zifencei, `ADDR_BITS=23` | 1 |
 <!-- /gen -->
 
 ## 3. Modelos de memória

@@ -38,6 +38,7 @@ minimal:
   # que a busca só alcança pela cache de instruções.
   - {name: rv32i_pmp,         extensions: [Zicsr], parameters: {PRIV_PMP_ENTRIES: 16}, memory: ["instr=ext,data=ext,icache=on,dcache=on"]}
   - {name: rv32i_pmp_u,       extensions: [Zicsr], parameters: {PRIV_PMP_ENTRIES: 16, ISA_U: "true"}, memory: ["instr=ext,data=ext,icache=on,dcache=on"]}
+  - {name: rv32i_pmp_zca,     extensions: [Zicsr, Zca, Zcb], parameters: {PRIV_PMP_ENTRIES: 16}, memory: ["instr=ext,data=ext,icache=on,dcache=on"]}
   - {name: rv32e,             extensions: [],                      base: e}
   - {name: rv32em,            extensions: [M],                     base: e}
   - {name: rv32e_zmmul,       extensions: [Zmmul],                 base: e}
@@ -60,4 +61,6 @@ variants:
   - {name: mul_asic_tree,  extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {MUL_IMPL: ASIC_TREE, MUL_STAGES: 3}}
   - {name: mul_asic_synth, extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {MUL_IMPL: ASIC_SYNTH, MUL_STAGES: 1}}
   - {name: div_radix4,     extensions: [M], memory: ["instr=int,data=int,icache=off,dcache=off"], parameters: {DIV_RADIX: 4}}
-  - {name: addr23,         extensions: [M, Zicsr], address_bits: 23}
+  # Com as instruções externas o mapa só é gerado com o Zifencei (regra V-I2), que pede as duas memórias externas.
+  - {name: addr23,          extensions: [M, Zicsr], address_bits: 23, memory: ["instr=int,data=int,icache=off,dcache=off", "instr=int,data=ext,icache=off,dcache=on"]}
+  - {name: addr23_zifencei, extensions: [M, Zicsr, Zifencei], address_bits: 23, memory: ["instr=ext,data=ext,icache=on,dcache=on"]}

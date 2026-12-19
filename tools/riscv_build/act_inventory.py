@@ -33,8 +33,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from act_runs import Run, all_runs
 from act_target import ACT4_DIR, write_run
 
-# O caminho de um ELF na saída do `act --dry-run`: work/<alvo>/elfs/<base>/<pasta>/<teste>.elf.
-_ELF = re.compile(r"/elfs/(rv32[ei])/([^/\s]+)/([^/\s]+)\.elf")
+# O caminho de um ELF na saída do `act --dry-run`: work/<alvo>/elfs/<base>/<pasta>/<teste>.elf, em que os testes
+# privilegiados (PMP) têm `priv` no lugar da base.
+_ELF = re.compile(r"/elfs/(rv32[ei]|priv)/([^/\s]+)/([^/\s]+)\.elf")
 
 def parse_elfs(output: str) -> set[str]:
     """Extrai os ELFs de uma saída do `act --dry-run`.

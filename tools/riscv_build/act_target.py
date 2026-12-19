@@ -412,6 +412,10 @@ def udb_config(name: str, core: Core) -> dict:
         "REPORT_VA_IN_MTVAL_ON_LOAD_MISALIGNED": True,
         "REPORT_VA_IN_MTVAL_ON_STORE_AMO_MISALIGNED": True,
         "REPORT_VA_IN_MTVAL_ON_INSTRUCTION_MISALIGNED": True,
+        # O UDB exige os três mesmo num núcleo que não gera falha de acesso.
+        "REPORT_VA_IN_MTVAL_ON_LOAD_ACCESS_FAULT": True,
+        "REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT": True,
+        "REPORT_VA_IN_MTVAL_ON_INSTRUCTION_ACCESS_FAULT": True,
         "REPORT_ENCODING_IN_MTVAL_ON_ILLEGAL_INSTRUCTION": False,
         "MTVAL_WIDTH": 32,
         "MISALIGNED_LDST": "Zicclsm" in core.extensions,
@@ -436,10 +440,6 @@ def udb_config(name: str, core: Core) -> dict:
     }
     if interrupts:
         params["MTVEC_BASE_ALIGNMENT_VECTORED"] = 64
-    if core.access_faults or core.pmp:
-        params["REPORT_VA_IN_MTVAL_ON_LOAD_ACCESS_FAULT"] = True
-        params["REPORT_VA_IN_MTVAL_ON_STORE_AMO_ACCESS_FAULT"] = True
-        params["REPORT_VA_IN_MTVAL_ON_INSTRUCTION_ACCESS_FAULT"] = True
     if "M" in core.extensions:
         params["MUTABLE_MISA_M"] = False
     if "Zicclsm" in core.extensions:
