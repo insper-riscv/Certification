@@ -58,7 +58,7 @@ O CI roda os jobs abaixo em todo Pull Request.
 | Job | O que confere |
 | :--- | :--- |
 | `Repository: Tree` | A árvore do repositório, por `riscv-tools check-tree` |
-| `Repository: Guides` | Os guias de Markdown e de Bash, por `riscv-tools --root . check-guides --lang markdown,bash` na imagem `ci-elf` |
+| `Repository: Guides` | Os guias de Markdown e de Bash, por `riscv-tools --root . check-guides --lang markdown,bash` na imagem `ci-elf`, e os nomes antigos, por `riscv-tools --root . check-names` |
 | `Repository: Version-Bump` | A versão do `pyproject.toml` e do `uv.lock` acima da `main` quando o PR muda algo além de documentação, submódulos e CI |
 | `VHDL: Check` | As configurações de plataforma contra o Platform e o estilo do VHDL |
 | `Certification: Plan` | Monta e imprime a matriz de pares do workflow automático, a partir dos `runs.json` do submódulo `Platform` |
