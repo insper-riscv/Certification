@@ -215,15 +215,15 @@ def matrix_profile_name(name: str, ext: set[str]) -> str:
 def set_switch(text: str, name: str, value: bool) -> str:
     """Troca o valor de uma chave num `config_pkg` gerado.
 
-    O pacote declara a chave com o nome novo e com o anterior, e só um tem o valor. O outro o copia, então a
-    troca segue a cópia até a constante com o valor, para os dois nomes nunca divergirem.
+    Uma chave pode copiar o valor de outra constante. A troca segue a cópia até a constante com o valor, para as
+    duas nunca divergirem.
 
     Parameters
     ----------
     text : str
         O texto do `config_pkg`.
     name : str
-        O nome novo da chave, como `PRIV_M_INTERRUPTS`.
+        O nome da chave, como `PRIV_M_INTERRUPTS`.
     value : bool
         O valor.
 

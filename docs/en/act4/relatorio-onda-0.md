@@ -48,9 +48,9 @@ The matrix of the Core and the generators `gen_profiles.py` and `gen_flash_profi
 
 1. The UDB of the target declares the new extension (Zimop 1.0.0, Zicond 1.0.0, Zihintntl 1.0.0, Zihintpause 2.0.0).
 2. The `sail.json` of the target marks the extension as `supported`.
-3. The `sim.parameters` of the config turns on `HAS_<EXTENSION>` and the `act.extensions` list gains the extension.
+3. The `sim.parameters` of the config turns on `ISA_<EXTENSION>` and the `act.extensions` list gains the extension.
 
-For the generics to reach the core, `act_modular_top` forwards `has_zimop`, `has_zicond`, `has_zihintntl` and `has_zihintpause` to `modular_sim_top`.
+For the switches to reach the core, `act_modular_top` forwards those of the four extensions to `modular_sim_top`.
 
 ## 5. Zihpm
 
