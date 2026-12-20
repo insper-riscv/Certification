@@ -31,3 +31,7 @@ jobs:
 
       - name: Guides (riscv-tools check-guides)
         run: riscv-tools --root . check-guides --lang markdown,bash
+
+      - name: Old names (riscv-tools check-names)
+        if: ${{ !cancelled() }}
+        run: riscv-tools --root . check-names
