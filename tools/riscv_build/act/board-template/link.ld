@@ -70,6 +70,7 @@ SECTIONS
   __stack_bottom = .;
   . += __stack_size * __num_harts;
   __stack_top = .;
+  _end = .;
 
   ASSERT(. <= ORIGIN(mem) + LENGTH(mem), "the data of the test does not fit in the data memory region of the target")
 

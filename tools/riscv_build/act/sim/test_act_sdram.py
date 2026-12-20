@@ -4,8 +4,10 @@ The platform simulation (core, instruction and data cache, FLASH and RAM chips) 
 the chips, as if the host had loaded it, and the boot memory jumps to the first instruction. The test signals its
 end through the HTIF `tohost` word, which is a word of the RAM chip: the testbench reads it from the chip
 model through the word debug port (the same view the host has), a PASS being 1 and any other odd value a FAIL.
+The console of the test is out of sight behind the caches, so RVMODEL_IO_WRITE_STR also keeps the text in a ring of
+the data memory (its first word is the next position), which is printed when the test fails.
 
-Must stay in sync with ../rv32im-min/link.ld: the data memory starts at 0x00100000 and ends at 0x001FFFE0, where tohost sits.
+Must stay in sync with ../template/link.ld: the data memory starts at 0x00100000 and ends at 0x001FFFE0, where tohost sits.
 """
 
 import os
@@ -17,6 +19,8 @@ from cocotb.triggers import ClockCycles, RisingEdge, Timer
 DATA_BASE = 0x00100000
 TOHOST_ADDR = 0x001FFFE0
 TOHOST_PASS = 1
+LOG_ADDR = 0x001FF000
+LOG_BYTES = 2048
 POLL_CYCLES = 200
 TIMEOUT_CYCLES = 8_000_000
 
@@ -28,6 +32,16 @@ async def read_word(dut, address: int) -> int:
         await RisingEdge(dut.i_clk_mem)
     await Timer(1, unit="ns")
     return int(dut.o_dbg_word_data.value)
+
+
+async def read_log(dut) -> str:
+    """The text of the console ring, oldest character first."""
+    position = await read_word(dut, LOG_ADDR)
+    data = bytearray()
+    for offset in range(0, LOG_BYTES, 4):
+        data += (await read_word(dut, LOG_ADDR + 4 + offset)).to_bytes(4, "little")
+    position %= LOG_BYTES
+    return (data[position:] + data[:position]).replace(b"\0", b"").decode("ascii", errors="replace")
 
 
 @cocotb.test()
@@ -51,6 +65,7 @@ async def test_program(dut) -> None:
             if tohost == TOHOST_PASS:
                 dut._log.info("PASS")
                 return
+            dut._log.info(await read_log(dut))
             raise AssertionError(f"test signalled FAIL via tohost (value={tohost:#x})")
 
     raise AssertionError(

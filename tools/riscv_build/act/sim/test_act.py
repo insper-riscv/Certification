@@ -1,11 +1,11 @@
-"""cocotb testbench for ACT4 certification ELFs (I/M-only, see ../rv32im-min/).
+"""cocotb testbench for ACT4 certification ELFs (see ../template/).
 
 Same idea as tools/riscv_build/sim/test_c_program.py — watches the data memory
-write bus for a specific address instead of reading rv32im_pipeline_core's
+write bus for a specific address instead of reading the core's
 internal state directly (this GHDL install's VPI can't see array-of-vector
 signals, see that module's own docstring). The project's own tests and the
 ACT4 tests use the same HTIF tohost/fromhost convention
-(RVMODEL_HALT_PASS/FAIL, see ../rv32im-min/rvmodel_macros.h). ACT4 tests also print
+(RVMODEL_HALT_PASS/FAIL, see ../template/rvmodel_macros.h). ACT4 tests also print
 an RVCP-SUMMARY line through a "console" word (RVMODEL_IO_WRITE_STR) that link.ld places right after
 tohost/fromhost — both watched here the same way.
 
@@ -21,7 +21,7 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, RisingEdge
 
-# Must stay in sync with ../rv32im-min/link.ld: the data memory ends at 0x001FFFE0 (ORIGIN 0x00100000
+# Must stay in sync with ../template/link.ld: the data memory ends at 0x001FFFE0 (ORIGIN 0x00100000
 # plus LENGTH 1 MB - 32), and the words after it are tohost (8 bytes), fromhost (8 bytes) and the
 # console word (4 bytes, 16 bytes after the end of the data memory).
 TOHOST_ADDR = 0x001FFFE0

@@ -26,7 +26,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import memory_models
-from profile_params import ACT4_DIR
+from act_target import ACT4_DIR
 
 # A linha do resumo do `certify`: dois espaços, o veredito e o nome do teste.
 _VERDICT = re.compile(r"^  (PASS|FAIL)  (\S+)$")

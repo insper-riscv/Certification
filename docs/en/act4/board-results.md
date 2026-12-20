@@ -13,7 +13,7 @@
 
 ## 2. Board target
 
-The board target (`gen_profiles.py --profile rv32im_full_zifencei --board --out build/target`) is the one of the modular platform with the DE0-CV map. The code and the constants sit in the FLASH from `0x1200`, after the header page of bank A and the two-instruction payload that jumps to the test, and the data, the stack and the HTIF sit in the SDRAM at `0x40000000`. The boot memory runs only a bank with a valid header, so the host writes the header, the payload and the ELF as one image. `Zifencei-fence.i-00` runs from the variant with the body of the test in the SDRAM.
+The board target (`gen_profiles.py --profile rv32im_full_zifencei --memory instr=ext,data=ext,icache=on,dcache=on --board --out build/target`) is the one of the modular platform with the DE0-CV map. The code and the constants sit in the FLASH from `0x1200`, after the header page of bank A and the two-instruction payload that jumps to the test, and the data, the stack and the HTIF sit in the SDRAM at `0x40000000`. The boot memory runs only a bank with a valid header, so the host writes the header, the payload and the ELF as one image. `Zifencei-fence.i-00` runs from the variant with the body of the test in the SDRAM.
 
 ## 3. Summary
 

@@ -43,12 +43,13 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import memory_models
+from act_target import EXTENSIONS
 
 # O GitHub recusa um anexo de release com 2 GiB ou mais.
 MAX_ATTACHMENT = 2 * 1024**3 - 1
 
-# A ordem canônica dos módulos no título, a mesma de `profile_params.extension_list`; o resto vai no fim, em ordem alfabética.
-CANONICAL = ("M", "Zmmul", "Zicsr", "Zicntr", "Zihpm", "Zifencei", "Zicclsm", "Zimop", "Zicond", "Zihintntl", "Zihintpause")
+# A ordem canônica dos módulos no título, a mesma de `act_target.EXTENSIONS`; o resto vai no fim, em ordem alfabética.
+CANONICAL = tuple(EXTENSIONS)
 
 # As pastas de testes que são a base e não um módulo.
 _BASES = {"I": "I", "E": "E"}
@@ -59,7 +60,7 @@ _URL = re.compile(r"https://[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+")
 _DATE = "%Y-%m-%dT%H:%M:%SZ"
 
 # Extensões que o descritor UDB declara e que o ACT4 não testa como módulo próprio: `Sm` entra porque o esquema do
-# UDB não configura o MXLEN sem ela, e os alvos desligam os testes privilegiados (`include_priv_tests: False`).
+# UDB não configura o MXLEN sem ela.
 _NOT_A_MODULE = ("Sm",)
 
 _NOTICE_PT = (
@@ -464,7 +465,7 @@ def make_notes(args: argparse.Namespace, when: datetime, title: str, results: li
         f"| Disparo | {origin} |",
         f"| Data (UTC) | {when.strftime('%Y-%m-%d %H:%M:%S')} |",
         f"| Commit do Certification | `{args.cert_commit}` |",
-        f"| Commit do Insper-RISC-V | `{args.riscv_commit}` |",
+        f"| Commit do Platform | `{args.riscv_commit}` |",
         f"| Commit do ACT4 (testes e gems da imagem `ci-act4`) | `{act4}` |",
         f"| Run que montou o release | {args.run_url} |",
     ]
@@ -604,7 +605,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--mode", required=True, choices=("auto", "manual"))
     parser.add_argument("--kind", required=True, choices=("matrix", "profile"))
     parser.add_argument("--cert-commit", required=True, help="commit of the Certification")
-    parser.add_argument("--riscv-commit", required=True, help="commit of the Insper-RISC-V submodule")
+    parser.add_argument("--riscv-commit", required=True, help="commit of the Platform submodule")
     parser.add_argument("--act4-commit", help="commit of the ACT4 of the image; must match the jobs")
     parser.add_argument("--datetime", required=True, dest="when", help="UTC date and time, 2026-11-06T14:03:00Z")
     parser.add_argument("--run-url", required=True)
